@@ -1,0 +1,1169 @@
+rules_version = '2';
+service cloud.firestore {
+match /databases/{database}/documents {
+match /{document=**} {
+allow read, write: if false;
+}
+function isValidId(id) {
+return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+}
+function isValidInviteCode(code) {
+return code is string && code.size() >= 6 && code.size() <= 40 && code.matches('^[A-Z0-9_\\-]+$');
+}
+function incoming() { return request.resource.data; }
+function existing() { return resource.data; }
+function isSignedIn() { return request.auth != null; }
+function isVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+function exactKeys(data, k) { return data.keys().hasAll(k) && data.keys().hasOnly(k); }
+function strLen(v, minL, maxL) { return v is string && v.size() >= minL && v.size() <= maxL; }
+function optStr(data, key, maxL) { return !(key in data) || (data[key] is string && data[key].size() <= maxL); }
+function numIn(v, minV, maxV) { return v is number && v >= minV && v <= maxV; }
+function isBootstrappedAdminEmail(email) {
+return email is string && email.lower() in ['pc379946@gmail.com', 'pc4703176@gmail.com'];
+}
+function isBootstrappedAdmin() {
+return isVerified() && isBootstrappedAdminEmail(request.auth.token.email);
+}
+function isAdmin() {
+return isBootstrappedAdmin() || (
+isVerified() && (
+exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+(
+exists(/databases/$(database)/documents/portal_users/$(request.auth.uid)) &&
+get(/databases/$(database)/documents/portal_users/$(request.auth.uid)).data.role == 'admin' &&
+get(/databases/$(database)/documents/portal_users/$(request.auth.uid)).data.status == 'approved'
+)
+)
+);
+}
+function isApprovedTeacher() {
+return isVerified() &&
+exists(/databases/$(database)/documents/portal_users/$(request.auth.uid)) &&
+get(/databases/$(database)/documents/portal_users/$(request.auth.uid)).data.role == 'teacher' &&
+get(/databases/$(database)/documents/portal_users/$(request.auth.uid)).data.status == 'approved';
+}
+function isStaffOrAdmin() { return isAdmin() || isApprovedTeacher(); }
+function teacherAssignedClass() {
+return get(/databases/$(database)/documents/portal_users/$(request.auth.uid)).data.studentClass;
+}
+function teacherAssignedSection() {
+let p = get(/databases/$(database)/documents/portal_users/$(request.auth.uid)).data;
+return ('classSection' in p && p.classSection is string && p.classSection.size() > 0) ? p.classSection : 'A';
+}
+function isClassTeacherFor(cls) {
+return isApprovedTeacher() &&
+cls is string && cls.size() > 0 &&
+teacherAssignedClass() is string && teacherAssignedClass().size() > 0 &&
+cls == teacherAssignedClass();
+}
+function isClassTeacherForSection(cls, sec) {
+return isClassTeacherFor(cls) && sec is string && sec == teacherAssignedSection();
+}
+function hasValidActiveTeacherInvite(code) {
+return isValidInviteCode(code) &&
+exists(/databases/$(database)/documents/teacher_invites/$(code)) &&
+get(/databases/$(database)/documents/teacher_invites/$(code)).data.active == true;
+}
+function isValidSiteSettings(data) {
+return data.keys().hasAll([
+'schoolNameHindi', 'schoolNameEnglish', 'rbseCode',
+'principalName', 'examHeadName', 'heroBannerTitle',
+'heroBannerSubtitle', 'admissionOpenStatus', 'dailySanskritQuote',
+'dailyHindiMeaning', 'contactPhone', 'contactEmail', 'updatedBy', 'updatedAt'
+]) &&
+data.keys().hasOnly([
+'schoolNameHindi', 'schoolNameEnglish', 'rbseCode',
+'principalName', 'examHeadName', 'heroBannerTitle',
+'heroBannerSubtitle', 'admissionOpenStatus', 'dailySanskritQuote',
+'dailyHindiMeaning', 'contactPhone', 'contactEmail',
+'heroImageUrl', 'campusAddress', 'campusLandmark', 'officeTimings',
+'principalQualification', 'principalExperience', 'principalQuote', 'principalMessage',
+'statEstablished', 'statStudents', 'statBoardResult', 'statFaculty',
+'whatsappNumber', 'instagramHandle', 'instagramUrl',
+'youtubeHandle', 'youtubeUrl', 'facebookName', 'facebookUrl', 'googleMapsUrl',
+'admissionFormFee', 'updatedBy', 'updatedAt'
+]) &&
+strLen(data.schoolNameHindi, 2, 160) && strLen(data.schoolNameEnglish, 2, 160) &&
+strLen(data.rbseCode, 2, 40) && strLen(data.principalName, 2, 100) &&
+strLen(data.examHeadName, 2, 100) && strLen(data.heroBannerTitle, 2, 200) &&
+strLen(data.heroBannerSubtitle, 2, 300) && strLen(data.admissionOpenStatus, 2, 120) &&
+strLen(data.dailySanskritQuote, 2, 300) && strLen(data.dailyHindiMeaning, 2, 400) &&
+strLen(data.contactPhone, 5, 60) && strLen(data.contactEmail, 5, 120) &&
+optStr(data, 'heroImageUrl', 200000) && optStr(data, 'campusAddress', 300) &&
+optStr(data, 'campusLandmark', 200) && optStr(data, 'officeTimings', 120) &&
+optStr(data, 'principalQualification', 120) && optStr(data, 'principalExperience', 120) &&
+optStr(data, 'principalQuote', 300) && optStr(data, 'principalMessage', 1500) &&
+optStr(data, 'statEstablished', 40) && optStr(data, 'statStudents', 40) &&
+optStr(data, 'statBoardResult', 40) && optStr(data, 'statFaculty', 40) &&
+optStr(data, 'whatsappNumber', 40) && optStr(data, 'instagramHandle', 100) &&
+optStr(data, 'instagramUrl', 300) && optStr(data, 'youtubeHandle', 100) &&
+optStr(data, 'youtubeUrl', 300) && optStr(data, 'facebookName', 160) &&
+optStr(data, 'facebookUrl', 400) && optStr(data, 'googleMapsUrl', 400) &&
+(!('admissionFormFee' in data) || numIn(data.admissionFormFee, 0, 5000)) &&
+strLen(data.updatedBy, 1, 128) && data.updatedBy == request.auth.uid &&
+data.updatedAt is timestamp && data.updatedAt == request.time;
+}
+function isValidSchoolNotice(data) {
+return exactKeys(data, [
+'title', 'category', 'description', 'dateText',
+'isUrgent', 'authorUid', 'authorName', 'createdAt', 'updatedAt'
+]) &&
+strLen(data.title, 2, 200) &&
+data.category in ['Exam', 'Admission', 'Holiday', 'Academic', 'Event'] &&
+strLen(data.description, 2, 1500) && strLen(data.dateText, 2, 60) &&
+data.isUrgent is bool &&
+strLen(data.authorUid, 1, 128) && data.authorUid == request.auth.uid &&
+strLen(data.authorName, 1, 100) &&
+data.createdAt is timestamp && data.updatedAt is timestamp && data.updatedAt == request.time;
+}
+function isValidHomeworkItem(data) {
+return exactKeys(data, [
+'classLevel', 'subject', 'title', 'description',
+'dueDate', 'authorUid', 'authorName', 'createdAt'
+]) &&
+strLen(data.classLevel, 1, 60) && strLen(data.subject, 2, 100) &&
+strLen(data.title, 2, 200) && strLen(data.description, 2, 1500) &&
+strLen(data.dueDate, 2, 60) &&
+strLen(data.authorUid, 1, 128) && data.authorUid == request.auth.uid &&
+strLen(data.authorName, 1, 100) && data.createdAt is timestamp;
+}
+function isValidGalleryItem(data) {
+return data.keys().hasAll([
+'title', 'category', 'imageUrl', 'caption', 'eventDate', 'authorUid', 'createdAt'
+]) &&
+data.keys().hasOnly([
+'title', 'category', 'mediaType', 'imageUrl', 'videoUrl',
+'caption', 'eventDate', 'sportName', 'studentName',
+'studentClass', 'rank', 'percentage', 'authorUid', 'createdAt', 'updatedAt'
+]) &&
+strLen(data.title, 2, 160) &&
+data.category in [
+'BoardMeritToppers', 'AnnualFunction', 'NationalDays', 'Sports',
+'ScienceExhibition', 'Cultural', 'Campus', 'EducationalTours',
+'ComputerLab', 'ScienceLab'
+] &&
+(!('mediaType' in data) || data.mediaType in ['photo', 'video']) &&
+strLen(data.imageUrl, 4, 200000) && optStr(data, 'videoUrl', 500) &&
+strLen(data.caption, 2, 500) && strLen(data.eventDate, 2, 60) &&
+optStr(data, 'sportName', 100) && optStr(data, 'studentName', 120) &&
+optStr(data, 'studentClass', 80) && optStr(data, 'rank', 40) &&
+optStr(data, 'percentage', 20) &&
+strLen(data.authorUid, 1, 128) && data.authorUid == request.auth.uid &&
+data.createdAt is timestamp && (!('updatedAt' in data) || data.updatedAt is timestamp);
+}
+function isValidMeritStudentRecord(data) {
+return data.keys().hasAll([
+'name', 'rollNo', 'fatherName', 'percentage',
+'computerMarks', 'badge', 'rank', 'authorUid', 'createdAt', 'updatedAt'
+]) &&
+data.keys().hasOnly([
+'name', 'rollNo', 'fatherName', 'className', 'session', 'photoUrl',
+'percentage', 'computerMarks', 'badge', 'rank', 'authorUid', 'createdAt', 'updatedAt'
+]) &&
+strLen(data.name, 2, 120) && strLen(data.rollNo, 1, 30) && strLen(data.fatherName, 2, 120) &&
+optStr(data, 'className', 80) && optStr(data, 'session', 30) && optStr(data, 'photoUrl', 250000) &&
+numIn(data.percentage, 0, 100) && numIn(data.computerMarks, 0, 100) &&
+strLen(data.badge, 2, 100) && numIn(data.rank, 1, 500) &&
+strLen(data.authorUid, 1, 128) && data.authorUid == request.auth.uid &&
+data.createdAt is timestamp && data.updatedAt is timestamp && data.updatedAt == request.time;
+}
+function isValidStudentDirectoryRecord(data) {
+return exactKeys(data, [
+'scholarNo', 'rollNo', 'studentName', 'fatherName', 'motherName',
+'className', 'section', 'dob', 'category', 'mobile', 'address',
+'busOpted', 'photoUrl', 'session', 'authorUid', 'createdAt', 'updatedAt'
+]) &&
+strLen(data.scholarNo, 0, 40) && strLen(data.rollNo, 1, 30) &&
+strLen(data.studentName, 2, 120) && strLen(data.fatherName, 2, 120) &&
+strLen(data.motherName, 0, 120) && strLen(data.className, 2, 80) &&
+strLen(data.section, 0, 20) && strLen(data.dob, 0, 30) &&
+strLen(data.category, 0, 40) && strLen(data.mobile, 0, 20) &&
+strLen(data.address, 0, 300) && data.busOpted is bool &&
+strLen(data.photoUrl, 0, 200000) && strLen(data.session, 0, 30) &&
+data.authorUid is string && data.authorUid == request.auth.uid &&
+data.createdAt is timestamp && data.updatedAt is timestamp && data.updatedAt == request.time;
+}
+function isValidFacultyMemberRecord(data) {
+return exactKeys(data, [
+'nameHindi', 'nameEnglish', 'designation', 'staffCategory', 'department',
+'subject', 'qualification', 'experience', 'photoUrl', 'contactNote',
+'displayOrder', 'authorUid', 'createdAt', 'updatedAt'
+]) &&
+strLen(data.nameHindi, 2, 120) && strLen(data.nameEnglish, 0, 120) &&
+strLen(data.designation, 2, 120) &&
+data.staffCategory in ['teaching', 'administrative'] &&
+data.department in ['science', 'arts', 'commerce', 'computer', 'sports', 'primary', 'administration'] &&
+strLen(data.subject, 0, 140) && strLen(data.qualification, 0, 140) &&
+strLen(data.experience, 0, 60) && strLen(data.photoUrl, 0, 200000) &&
+strLen(data.contactNote, 0, 120) && numIn(data.displayOrder, 0, 500) &&
+data.authorUid is string && data.authorUid == request.auth.uid &&
+data.createdAt is timestamp && data.updatedAt is timestamp && data.updatedAt == request.time;
+}
+function isValidFeeStructureRow(data) {
+return exactKeys(data, [
+'className', 'tuitionInstallment1', 'tuitionInstallment2',
+'busInstallment1', 'busInstallment2', 'session', 'notes',
+'displayOrder', 'updatedBy', 'updatedAt'
+]) &&
+strLen(data.className, 2, 120) &&
+numIn(data.tuitionInstallment1, 0, 500000) && numIn(data.tuitionInstallment2, 0, 500000) &&
+numIn(data.busInstallment1, 0, 500000) && numIn(data.busInstallment2, 0, 500000) &&
+strLen(data.session, 2, 30) && strLen(data.notes, 0, 200) &&
+numIn(data.displayOrder, 0, 200) &&
+data.updatedBy is string && data.updatedBy == request.auth.uid &&
+data.updatedAt is timestamp && data.updatedAt == request.time;
+}
+function isValidSchoolInquiry(data, inquiryId) {
+return exactKeys(data, [
+'ticketId', 'name', 'mobile', 'email', 'studentClass',
+'category', 'message', 'status', 'adminReply', 'createdAt', 'updatedAt'
+]) &&
+strLen(data.ticketId, 6, 40) && data.ticketId == inquiryId &&
+strLen(data.name, 2, 120) && strLen(data.mobile, 8, 20) &&
+strLen(data.email, 0, 150) && strLen(data.studentClass, 0, 80) &&
+data.category in ['admission', 'fee', 'tc', 'grievance', 'general'] &&
+strLen(data.message, 2, 1500) &&
+data.status in ['New', 'InProgress', 'Resolved'] &&
+strLen(data.adminReply, 0, 500) &&
+data.createdAt is timestamp && data.updatedAt is timestamp && data.updatedAt == request.time;
+}
+function isValidDeploymentRecord(data) {
+return exactKeys(data, [
+'versionTag', 'environment', 'status', 'summary',
+'deployedByUid', 'deployedByName', 'createdAt'
+]) &&
+strLen(data.versionTag, 2, 50) &&
+data.environment in ['Production', 'Staging', 'Preview'] &&
+data.status in ['Live', 'Completed', 'RolledBack'] &&
+strLen(data.summary, 2, 500) &&
+strLen(data.deployedByUid, 1, 128) && data.deployedByUid == request.auth.uid &&
+strLen(data.deployedByName, 1, 100) && data.createdAt is timestamp;
+}
+function isValidAdminRecord(data) {
+return exactKeys(data, ['uid', 'name', 'roleTitle', 'createdAt']) &&
+strLen(data.uid, 1, 128) && strLen(data.name, 2, 100) &&
+strLen(data.roleTitle, 2, 100) && data.createdAt is timestamp && data.createdAt == request.time;
+}
+function isValidMeritSheet(data) {
+return exactKeys(data, [
+'title', 'schoolName', 'schoolSubtitle', 'className', 'section',
+'examName', 'session', 'classTeacher', 'examIncharge', 'principalName',
+'maxMarksPerSubject', 'studentCount', 'passPercentage', 'subjects',
+'authorUid', 'authorName', 'createdAt', 'updatedAt'
+]) &&
+strLen(data.title, 2, 200) && strLen(data.schoolName, 2, 200) &&
+strLen(data.schoolSubtitle, 0, 250) && strLen(data.className, 2, 100) &&
+strLen(data.section, 1, 20) && strLen(data.examName, 2, 160) &&
+strLen(data.session, 2, 40) && strLen(data.classTeacher, 0, 120) &&
+strLen(data.examIncharge, 0, 120) && strLen(data.principalName, 0, 120) &&
+numIn(data.maxMarksPerSubject, 5, 500) && numIn(data.studentCount, 0, 500) &&
+numIn(data.passPercentage, 0, 100) &&
+data.subjects is list && data.subjects.size() >= 1 && data.subjects.size() <= 20 && data.subjects[0] is map &&
+strLen(data.authorUid, 1, 128) && data.authorUid == request.auth.uid &&
+strLen(data.authorName, 1, 100) &&
+data.createdAt is timestamp && data.updatedAt is timestamp && data.updatedAt == request.time;
+}
+function isValidMeritSheetStudent(data, sheetId) {
+return exactKeys(data, [
+'sheetId', 'rollNo', 'name', 'fatherName',
+'marks', 'theoryMarks', 'oralMarks',
+'totalObtained', 'totalMax', 'percentage',
+'grade', 'resultStatus', 'rank',
+'authorUid', 'createdAt', 'updatedAt'
+]) &&
+data.sheetId is string && data.sheetId == sheetId &&
+strLen(data.rollNo, 1, 30) && strLen(data.name, 1, 120) && strLen(data.fatherName, 0, 120) &&
+data.marks is map && data.marks.size() <= 25 &&
+data.theoryMarks is map && data.theoryMarks.size() <= 25 &&
+data.oralMarks is map && data.oralMarks.size() <= 25 &&
+numIn(data.totalObtained, 0, 10000) && numIn(data.totalMax, 1, 10000) &&
+numIn(data.percentage, 0, 100) && strLen(data.grade, 1, 10) &&
+strLen(data.resultStatus, 2, 60) && numIn(data.rank, 0, 1000) &&
+strLen(data.authorUid, 1, 128) && data.authorUid == request.auth.uid &&
+data.createdAt is timestamp && data.updatedAt is timestamp && data.updatedAt == request.time;
+}
+function isValidPortalUserProfile(data, userId) {
+return data.keys().hasAll([
+'uid', 'fullName', 'email', 'role', 'status',
+'studentClass', 'rollNo', 'designation', 'inviteCodeUsed', 'createdAt', 'updatedAt'
+]) &&
+data.keys().hasOnly([
+'uid', 'fullName', 'email', 'role', 'status',
+'studentClass', 'section', 'rollNo', 'designation', 'inviteCodeUsed', 'createdAt', 'updatedAt'
+]) &&
+data.uid is string && data.uid == userId &&
+strLen(data.fullName, 2, 120) && strLen(data.email, 5, 150) &&
+data.role in ['admin', 'teacher', 'student'] &&
+data.status in ['approved', 'pending', 'blocked'] &&
+strLen(data.studentClass, 0, 80) &&
+(!('section' in data) || strLen(data.section, 0, 10)) &&
+strLen(data.rollNo, 0, 30) &&
+strLen(data.designation, 0, 120) && strLen(data.inviteCodeUsed, 0, 40) &&
+data.createdAt is timestamp && data.updatedAt is timestamp && data.updatedAt == request.time;
+}
+function isValidTeacherInviteCode(data, codeId) {
+return exactKeys(data, ['code', 'label', 'active', 'createdByUid', 'createdAt', 'updatedAt']) &&
+isValidInviteCode(data.code) && data.code == codeId &&
+strLen(data.label, 2, 100) && data.active is bool &&
+strLen(data.createdByUid, 1, 128) && data.createdByUid == request.auth.uid &&
+data.createdAt is timestamp && data.updatedAt is timestamp && data.updatedAt == request.time;
+}
+function isValidAdmissionApplication(data, appId) {
+return data.keys().hasAll([
+'appNo', 'applicationDate', 'praveshank',
+'studentNameHindi', 'studentNameEnglish', 'dob', 'dobInWords',
+'religion', 'caste', 'category', 'bloodGroup', 'aadharNumber',
+'fatherNameHindi', 'fatherNameEnglish', 'motherNameHindi', 'motherNameEnglish',
+'fatherOccupation', 'fatherMonthlyIncome', 'isTaxPayer', 'guardianName',
+'mobileWhatsApp', 'email', 'currentAddress', 'permanentAddress',
+'applyingClass', 'optionalStream', 'previousSchool',
+'prevClass', 'prevSession', 'prevResult', 'prevMaxMarks', 'prevObtainedMarks', 'prevPercentage',
+'hasPhoto', 'formFeeAmount', 'feePaymentMode', 'feeTransactionRef',
+'feeStatus', 'applicationStatus', 'officeRemarks', 'createdAt', 'updatedAt'
+]) &&
+data.keys().hasOnly([
+'appNo', 'applicationDate', 'praveshank',
+'studentNameHindi', 'studentNameEnglish', 'dob', 'dobInWords',
+'religion', 'caste', 'category', 'bloodGroup', 'aadharNumber',
+'fatherNameHindi', 'fatherNameEnglish', 'motherNameHindi', 'motherNameEnglish',
+'fatherOccupation', 'fatherMonthlyIncome', 'isTaxPayer', 'guardianName',
+'mobileWhatsApp', 'email', 'currentAddress', 'permanentAddress',
+'applyingClass', 'optionalStream', 'previousSchool',
+'prevClass', 'prevSession', 'prevResult', 'prevMaxMarks', 'prevObtainedMarks', 'prevPercentage',
+'hasPhoto', 'photoUrl', 'formFeeAmount', 'feePaymentMode', 'feeTransactionRef',
+'feeStatus', 'applicationStatus', 'officeRemarks', 'createdAt', 'updatedAt'
+]) &&
+strLen(data.appNo, 6, 40) && data.appNo == appId &&
+strLen(data.applicationDate, 8, 20) && strLen(data.praveshank, 0, 40) &&
+strLen(data.studentNameHindi, 2, 120) && strLen(data.studentNameEnglish, 2, 120) &&
+strLen(data.dob, 0, 20) && strLen(data.dobInWords, 0, 160) &&
+strLen(data.religion, 0, 60) && strLen(data.caste, 0, 60) &&
+strLen(data.category, 2, 60) && strLen(data.bloodGroup, 0, 30) && strLen(data.aadharNumber, 0, 20) &&
+strLen(data.fatherNameHindi, 2, 120) && strLen(data.fatherNameEnglish, 2, 120) &&
+strLen(data.motherNameHindi, 2, 120) && strLen(data.motherNameEnglish, 2, 120) &&
+strLen(data.fatherOccupation, 0, 100) && strLen(data.fatherMonthlyIncome, 0, 40) &&
+data.isTaxPayer in ['Yes', 'No'] && strLen(data.guardianName, 0, 120) &&
+strLen(data.mobileWhatsApp, 10, 20) && strLen(data.email, 0, 150) &&
+strLen(data.currentAddress, 4, 300) && strLen(data.permanentAddress, 0, 300) &&
+strLen(data.applyingClass, 2, 80) && strLen(data.optionalStream, 0, 100) &&
+strLen(data.previousSchool, 0, 160) && strLen(data.prevClass, 0, 60) &&
+strLen(data.prevSession, 0, 30) && strLen(data.prevResult, 0, 40) &&
+strLen(data.prevMaxMarks, 0, 20) && strLen(data.prevObtainedMarks, 0, 20) &&
+strLen(data.prevPercentage, 0, 20) && data.hasPhoto is bool &&
+optStr(data, 'photoUrl', 200000) &&
+numIn(data.formFeeAmount, 0, 5000) &&
+data.feePaymentMode in ['Online UPI', 'Razorpay Gateway', 'Cash at School Counter'] &&
+strLen(data.feeTransactionRef, 0, 80) &&
+data.feeStatus in ['Pay at Counter', 'Pending Verification', 'Paid'] &&
+data.applicationStatus in ['Pending', 'Approved', 'Rejected'] &&
+strLen(data.officeRemarks, 0, 300) &&
+data.createdAt is timestamp && data.updatedAt is timestamp && data.updatedAt == request.time;
+}
+function isValidAdmissionReceipt(data, appId) {
+return exactKeys(data, [
+'receiptNo', 'appNo', 'applicationDate',
+'studentNameHindi', 'studentNameEnglish', 'fatherNameHindi',
+'applyingClass', 'maskedMobile', 'formFeeAmount',
+'feePaymentMode', 'feeTransactionRef', 'feeStatus', 'createdAt', 'updatedAt'
+]) &&
+strLen(data.receiptNo, 6, 40) && strLen(data.appNo, 6, 40) && data.appNo == appId &&
+strLen(data.applicationDate, 8, 20) && strLen(data.studentNameHindi, 2, 120) &&
+strLen(data.studentNameEnglish, 2, 120) && strLen(data.fatherNameHindi, 2, 120) &&
+strLen(data.applyingClass, 2, 80) && strLen(data.maskedMobile, 0, 20) &&
+numIn(data.formFeeAmount, 0, 5000) &&
+data.feePaymentMode in ['Online UPI', 'Razorpay Gateway', 'Cash at School Counter'] &&
+strLen(data.feeTransactionRef, 0, 80) &&
+data.feeStatus in ['Pay at Counter', 'Pending Verification', 'Paid'] &&
+data.createdAt is timestamp && data.updatedAt is timestamp && data.updatedAt == request.time;
+}
+function isValidFeePaymentLedgerEntry(data) {
+return exactKeys(data, [
+'receiptNo', 'studentId', 'studentName', 'fatherName', 'className', 'rollNo',
+'mobile', 'session', 'tuitionPaid1', 'tuitionPaid2', 'busPaid1', 'busPaid2',
+'totalPaid', 'paymentMode', 'transactionRef', 'paymentDate', 'remarks',
+'authorUid', 'createdAt', 'updatedAt'
+]) &&
+strLen(data.receiptNo, 4, 40) && strLen(data.studentId, 0, 128) &&
+strLen(data.studentName, 2, 120) && strLen(data.fatherName, 0, 120) &&
+strLen(data.className, 1, 80) && strLen(data.rollNo, 0, 30) &&
+strLen(data.mobile, 0, 20) && strLen(data.session, 0, 30) &&
+numIn(data.tuitionPaid1, 0, 500000) && numIn(data.tuitionPaid2, 0, 500000) &&
+numIn(data.busPaid1, 0, 500000) && numIn(data.busPaid2, 0, 500000) &&
+numIn(data.totalPaid, 0, 2000000) &&
+data.paymentMode in ['Cash', 'UPI', 'Bank Transfer', 'Cheque'] &&
+strLen(data.transactionRef, 0, 80) && strLen(data.paymentDate, 0, 30) &&
+strLen(data.remarks, 0, 300) &&
+data.authorUid is string && data.authorUid == request.auth.uid &&
+data.createdAt is timestamp && data.updatedAt is timestamp && data.updatedAt == request.time;
+}
+function isValidAttendanceSheet(data) {
+return exactKeys(data, [
+'date', 'className', 'section', 'presentCount', 'absentCount', 'leaveCount',
+'entries', 'authorUid', 'authorName', 'updatedAt'
+]) &&
+strLen(data.date, 8, 20) && strLen(data.className, 1, 80) && strLen(data.section, 0, 20) &&
+numIn(data.presentCount, 0, 500) && numIn(data.absentCount, 0, 500) && numIn(data.leaveCount, 0, 500) &&
+data.entries is list && data.entries.size() <= 150 &&
+data.authorUid is string && data.authorUid == request.auth.uid &&
+strLen(data.authorName, 0, 100) &&
+data.updatedAt is timestamp && data.updatedAt == request.time;
+}
+function isValidExamTimetable(data) {
+return exactKeys(data, [
+'examName', 'session', 'className', 'examDate', 'dayName',
+'timeSlot', 'subject', 'roomNo', 'notes', 'authorUid', 'createdAt'
+]) &&
+strLen(data.examName, 2, 140) && strLen(data.session, 0, 30) &&
+strLen(data.className, 1, 80) && strLen(data.examDate, 2, 60) &&
+strLen(data.dayName, 0, 40) && strLen(data.timeSlot, 0, 80) &&
+strLen(data.subject, 2, 120) && strLen(data.roomNo, 0, 60) &&
+strLen(data.notes, 0, 200) &&
+data.authorUid is string && data.authorUid == request.auth.uid &&
+data.createdAt is timestamp;
+}
+function isValidHolidayEntry(data) {
+return exactKeys(data, [
+'date', 'dayName', 'title', 'category', 'description', 'session', 'authorUid', 'createdAt'
+]) &&
+strLen(data.date, 2, 60) && strLen(data.dayName, 0, 40) &&
+strLen(data.title, 2, 160) &&
+data.category in ['National', 'Festival', 'Vacation', 'ExamPrep', 'Local'] &&
+strLen(data.description, 0, 400) && strLen(data.session, 0, 30) &&
+data.authorUid is string && data.authorUid == request.auth.uid &&
+data.createdAt is timestamp;
+}
+function isValidBusRoute(data) {
+return exactKeys(data, [
+'busNumber', 'routeName', 'stopsCovered', 'morningTime', 'afternoonTime',
+'driverName', 'driverMobile', 'helperName', 'feeNote', 'active', 'authorUid', 'updatedAt'
+]) &&
+strLen(data.busNumber, 2, 40) && strLen(data.routeName, 2, 160) &&
+strLen(data.stopsCovered, 0, 400) && strLen(data.morningTime, 0, 60) &&
+strLen(data.afternoonTime, 0, 60) && strLen(data.driverName, 2, 100) &&
+strLen(data.driverMobile, 0, 30) && strLen(data.helperName, 0, 100) &&
+strLen(data.feeNote, 0, 200) && data.active is bool &&
+data.authorUid is string && data.authorUid == request.auth.uid &&
+data.updatedAt is timestamp && data.updatedAt == request.time;
+}
+function isValidSchoolAccountEntry(data) {
+return exactKeys(data, [
+'entryType', 'title', 'category', 'amount', 'entryDate', 'monthLabel',
+'paymentMode', 'personName', 'designation', 'basicSalary', 'allowances',
+'deductions', 'referenceNo', 'notes', 'authorUid', 'createdAt'
+]) &&
+data.entryType in ['income', 'expense', 'salary'] &&
+strLen(data.title, 2, 160) && strLen(data.category, 0, 80) &&
+numIn(data.amount, 0, 50000000) && strLen(data.entryDate, 0, 30) &&
+strLen(data.monthLabel, 0, 40) &&
+data.paymentMode in ['Cash', 'UPI', 'Bank Transfer', 'Cheque'] &&
+strLen(data.personName, 0, 120) && strLen(data.designation, 0, 100) &&
+numIn(data.basicSalary, 0, 5000000) && numIn(data.allowances, 0, 5000000) &&
+numIn(data.deductions, 0, 5000000) && strLen(data.referenceNo, 0, 80) &&
+strLen(data.notes, 0, 300) &&
+data.authorUid is string && data.authorUid == request.auth.uid &&
+data.createdAt is timestamp;
+}
+function isValidIssuedCertificate(data) {
+return exactKeys(data, [
+'certificateNo', 'certificateType', 'studentId', 'scholarNo', 'studentName',
+'fatherName', 'motherName', 'className', 'dob', 'session', 'issueDate',
+'conduct', 'reasonForLeaving', 'remarks', 'authorUid', 'createdAt'
+]) &&
+strLen(data.certificateNo, 4, 40) &&
+data.certificateType in ['TC', 'Bonafide', 'Character'] &&
+strLen(data.studentId, 0, 128) && strLen(data.scholarNo, 0, 40) &&
+strLen(data.studentName, 2, 120) && strLen(data.fatherName, 0, 120) &&
+strLen(data.motherName, 0, 120) && strLen(data.className, 0, 80) &&
+strLen(data.dob, 0, 30) && strLen(data.session, 0, 30) &&
+strLen(data.issueDate, 0, 30) && strLen(data.conduct, 0, 80) &&
+strLen(data.reasonForLeaving, 0, 200) && strLen(data.remarks, 0, 300) &&
+data.authorUid is string && data.authorUid == request.auth.uid &&
+data.createdAt is timestamp;
+}
+function isValidReportCard(d) {
+return exactKeys(d, [
+'studentId', 'rollNo', 'scholarNo', 'studentName', 'fatherName', 'motherName',
+'className', 'section', 'examName', 'session', 'subjects',
+'totalMax', 'totalObtained', 'percentage', 'grade', 'division',
+'resultStatus', 'rank', 'attendanceText', 'remarks', 'issueDate',
+'authorUid', 'createdAt', 'updatedAt'
+]) &&
+strLen(d.studentId, 0, 128) && strLen(d.rollNo, 1, 30) && strLen(d.scholarNo, 0, 40) &&
+strLen(d.studentName, 2, 120) && strLen(d.fatherName, 0, 120) && strLen(d.motherName, 0, 120) &&
+strLen(d.className, 1, 80) && strLen(d.section, 0, 20) && strLen(d.examName, 2, 140) &&
+strLen(d.session, 0, 30) && d.subjects is list && d.subjects.size() >= 1 && d.subjects.size() <= 20 &&
+d.subjects[0] is map && numIn(d.totalMax, 1, 10000) && numIn(d.totalObtained, 0, 10000) &&
+numIn(d.percentage, 0, 100) && strLen(d.grade, 1, 10) && strLen(d.division, 0, 120) &&
+d.resultStatus in ['Pass', 'Supplementary', 'Fail'] && numIn(d.rank, 0, 1000) &&
+strLen(d.attendanceText, 0, 60) && strLen(d.remarks, 0, 300) && strLen(d.issueDate, 0, 30) &&
+d.authorUid is string && d.authorUid == request.auth.uid &&
+d.createdAt is timestamp && d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+function isValidStudyMaterial(d) {
+return d.keys().hasAll([
+'materialType', 'classLevel', 'subject', 'title', 'description',
+'dueDate', 'resourceUrl', 'authorUid', 'authorName', 'createdAt'
+]) &&
+d.keys().hasOnly([
+'materialType', 'classLevel', 'subject', 'title', 'description',
+'dueDate', 'resourceUrl', 'pdfFileName', 'autoGeneratedNotes', 'authorUid', 'authorName', 'createdAt'
+]) &&
+d.materialType in ['Homework', 'Syllabus', 'Notes', 'ModelPaper', 'ClassTest'] &&
+strLen(d.classLevel, 1, 80) && strLen(d.subject, 2, 120) && strLen(d.title, 2, 200) &&
+strLen(d.description, 2, 1500) && strLen(d.dueDate, 0, 60) && strLen(d.resourceUrl, 0, 500) &&
+optStr(d, 'pdfFileName', 160) && optStr(d, 'autoGeneratedNotes', 12000) &&
+d.authorUid is string && d.authorUid == request.auth.uid &&
+strLen(d.authorName, 1, 100) && d.createdAt is timestamp;
+}
+function isValidWeeklyTest(d) {
+return exactKeys(d, [
+'title', 'className', 'subject', 'weekLabel', 'secondsPerQuestion', 'passPercentage',
+'totalMarks', 'questions', 'published', 'authorUid', 'authorName', 'createdAt', 'updatedAt'
+]) &&
+strLen(d.title, 3, 160) && strLen(d.className, 2, 80) && strLen(d.subject, 2, 100) &&
+strLen(d.weekLabel, 2, 80) && numIn(d.secondsPerQuestion, 10, 300) &&
+numIn(d.passPercentage, 0, 100) && numIn(d.totalMarks, 1, 500) &&
+d.questions is list && d.questions.size() >= 1 && d.questions.size() <= 40 &&
+d.published is bool && strLen(d.authorUid, 1, 128) && strLen(d.authorName, 1, 100) &&
+d.createdAt is timestamp && d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+function isValidWeeklyTestAttempt(d, attemptId) {
+return exactKeys(d, [
+'testId', 'testTitle', 'weekLabel', 'className', 'subject',
+'studentUid', 'studentName', 'studentRollNo', 'obtainedMarks', 'totalMarks',
+'percentage', 'correctCount', 'wrongCount', 'unansweredCount', 'timeTakenSeconds',
+'grade', 'certificateNo', 'completedAt'
+]) &&
+strLen(d.testId, 2, 120) && attemptId == (d.testId + '__' + request.auth.uid) &&
+strLen(d.testTitle, 2, 160) && strLen(d.className, 2, 80) && strLen(d.subject, 2, 100) &&
+strLen(d.weekLabel, 2, 80) && d.studentUid == request.auth.uid &&
+strLen(d.studentName, 1, 120) && strLen(d.studentRollNo, 0, 40) &&
+numIn(d.obtainedMarks, 0, 500) && numIn(d.totalMarks, 1, 500) && numIn(d.percentage, 0, 100) &&
+numIn(d.correctCount, 0, 100) && numIn(d.wrongCount, 0, 100) && numIn(d.unansweredCount, 0, 100) &&
+numIn(d.timeTakenSeconds, 0, 10000) && strLen(d.grade, 1, 40) && strLen(d.certificateNo, 4, 60) &&
+d.completedAt is timestamp && d.completedAt == request.time;
+}
+function isValidWeeklyTestTopper(d) {
+return exactKeys(d, [
+'className', 'weekLabel', 'subject', 'testTitle',
+'studentName', 'obtainedMarks', 'totalMarks', 'percentage', 'updatedAt'
+]) &&
+strLen(d.className, 2, 80) && strLen(d.weekLabel, 2, 80) && strLen(d.subject, 2, 100) &&
+strLen(d.testTitle, 2, 160) && strLen(d.studentName, 1, 120) &&
+numIn(d.obtainedMarks, 0, 500) && numIn(d.totalMarks, 1, 500) && numIn(d.percentage, 0, 100) &&
+d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+function isValidLibraryBook(d) {
+return exactKeys(d, [
+'bookCode', 'title', 'author', 'subject', 'category',
+'totalCopies', 'availableCopies', 'shelfLocation', 'authorUid', 'updatedAt'
+]) &&
+strLen(d.bookCode, 2, 40) && strLen(d.title, 2, 180) && strLen(d.author, 0, 120) &&
+strLen(d.subject, 0, 100) && strLen(d.category, 0, 80) &&
+numIn(d.totalCopies, 1, 5000) && numIn(d.availableCopies, 0, 5000) &&
+strLen(d.shelfLocation, 0, 80) && d.authorUid is string && d.authorUid == request.auth.uid &&
+d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+function isValidLibraryIssue(d) {
+return exactKeys(d, [
+'bookId', 'bookCode', 'bookTitle', 'studentId', 'studentName', 'className', 'rollNo',
+'issueDate', 'dueDate', 'returnDate', 'fineAmount', 'status', 'remarks', 'authorUid', 'updatedAt'
+]) &&
+strLen(d.bookId, 0, 128) && strLen(d.bookCode, 1, 40) && strLen(d.bookTitle, 2, 180) &&
+strLen(d.studentId, 0, 128) && strLen(d.studentName, 2, 120) && strLen(d.className, 0, 80) &&
+strLen(d.rollNo, 0, 30) && strLen(d.issueDate, 8, 30) && strLen(d.dueDate, 8, 30) &&
+strLen(d.returnDate, 0, 30) && numIn(d.fineAmount, 0, 50000) &&
+d.status in ['Issued', 'Returned'] && strLen(d.remarks, 0, 300) &&
+d.authorUid is string && d.authorUid == request.auth.uid &&
+d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+function isValidStaffLeaveProxy(d) {
+return exactKeys(d, [
+'recordType', 'staffName', 'designation', 'leaveType', 'fromDate', 'toDate',
+'reason', 'status', 'periodNo', 'className', 'subject', 'substituteTeacher',
+'authorUid', 'updatedAt'
+]) &&
+d.recordType in ['leave', 'proxy'] && strLen(d.staffName, 2, 120) &&
+strLen(d.designation, 0, 100) && d.leaveType in ['CL', 'ML', 'Duty', 'Emergency', 'Proxy'] &&
+strLen(d.fromDate, 8, 30) && strLen(d.toDate, 0, 30) && strLen(d.reason, 0, 300) &&
+d.status in ['Pending', 'Approved', 'Rejected', 'Assigned'] &&
+strLen(d.periodNo, 0, 40) && strLen(d.className, 0, 80) && strLen(d.subject, 0, 100) &&
+strLen(d.substituteTeacher, 0, 120) && d.authorUid is string && d.authorUid == request.auth.uid &&
+d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+function isValidInventoryItem(d) {
+return exactKeys(d, [
+'itemCode', 'itemName', 'category', 'quantity', 'unitCost',
+'condition', 'location', 'purchaseDate', 'notes', 'authorUid', 'updatedAt'
+]) &&
+strLen(d.itemCode, 2, 40) && strLen(d.itemName, 2, 160) &&
+d.category in ['ComputerLab', 'ScienceLab', 'Furniture', 'SmartClass', 'Sports', 'LibraryOffice'] &&
+numIn(d.quantity, 0, 100000) && numIn(d.unitCost, 0, 50000000) &&
+d.condition in ['Working', 'NeedsRepair', 'Damaged'] && strLen(d.location, 0, 120) &&
+strLen(d.purchaseDate, 0, 30) && strLen(d.notes, 0, 300) &&
+d.authorUid is string && d.authorUid == request.auth.uid &&
+d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+function isValidVisitorPass(d) {
+return exactKeys(d, [
+'passNo', 'visitorName', 'mobile', 'purpose', 'personToMeet',
+'idProof', 'visitDate', 'inTime', 'outTime', 'status', 'authorUid', 'updatedAt'
+]) &&
+strLen(d.passNo, 4, 40) && strLen(d.visitorName, 2, 120) && strLen(d.mobile, 0, 20) &&
+strLen(d.purpose, 2, 200) && strLen(d.personToMeet, 0, 120) && strLen(d.idProof, 0, 80) &&
+strLen(d.visitDate, 8, 30) && strLen(d.inTime, 0, 30) && strLen(d.outTime, 0, 30) &&
+d.status in ['Inside', 'Exited'] && d.authorUid is string && d.authorUid == request.auth.uid &&
+d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+function isValidAlumniRecord(d) {
+return exactKeys(d, [
+'studentName', 'fatherName', 'batchYear', 'lastClass', 'achievement',
+'currentRole', 'city', 'contactNote', 'photoUrl', 'featured', 'authorUid', 'updatedAt'
+]) &&
+strLen(d.studentName, 2, 120) && strLen(d.fatherName, 0, 120) && strLen(d.batchYear, 4, 30) &&
+strLen(d.lastClass, 0, 80) && strLen(d.achievement, 0, 240) && strLen(d.currentRole, 0, 160) &&
+strLen(d.city, 0, 100) && strLen(d.contactNote, 0, 120) && strLen(d.photoUrl, 0, 200000) &&
+d.featured is bool && d.authorUid is string && d.authorUid == request.auth.uid &&
+d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+function isValidTeacherTimetable(d) {
+return exactKeys(d, ['dayOfWeek','periodNo','timeSlot','className','subject','roomNo','teacherUid','teacherName','teacherEmail','updatedAt']) &&
+d.dayOfWeek in ['सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'] &&
+strLen(d.periodNo, 2, 40) && strLen(d.timeSlot, 0, 40) && strLen(d.className, 2, 80) &&
+strLen(d.subject, 2, 100) && strLen(d.roomNo, 0, 40) && strLen(d.teacherUid, 1, 128) &&
+strLen(d.teacherName, 1, 100) && strLen(d.teacherEmail, 0, 120) &&
+d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+function isValidTeacherSalarySlip(d) {
+return exactKeys(d, ['teacherEmail','teacherUid','personName','designation','monthLabel','entryDate','basicSalary','allowances','deductions','netAmount','paymentMode','referenceNo','notes','authorUid','createdAt']) &&
+strLen(d.teacherEmail, 3, 120) && strLen(d.teacherUid, 0, 128) && strLen(d.personName, 2, 120) &&
+strLen(d.designation, 0, 100) && strLen(d.monthLabel, 2, 60) && strLen(d.entryDate, 8, 30) &&
+numIn(d.basicSalary, 0, 5000000) && numIn(d.allowances, 0, 5000000) &&
+numIn(d.deductions, 0, 5000000) && numIn(d.netAmount, 0, 10000000) &&
+d.paymentMode in ['Cash','UPI','Bank Transfer','Cheque'] && strLen(d.referenceNo, 0, 80) &&
+strLen(d.notes, 0, 300) && d.authorUid is string && d.authorUid == request.auth.uid &&
+d.createdAt is timestamp;
+}
+function isValidStudentRemark(d) {
+return exactKeys(d, ['studentId','studentName','rollNo','className','parentName','parentMobile','entryType','entryDate','remarkText','parentFeedback','followUpAction','teacherUid','teacherName','createdAt','updatedAt']) &&
+strLen(d.studentId, 0, 128) && strLen(d.studentName, 2, 120) && strLen(d.rollNo, 0, 30) &&
+strLen(d.className, 2, 80) && strLen(d.parentName, 0, 120) && strLen(d.parentMobile, 0, 20) &&
+d.entryType in ['Academic','Discipline','PTM','Appreciation'] && strLen(d.entryDate, 8, 30) &&
+strLen(d.remarkText, 4, 800) && strLen(d.parentFeedback, 0, 600) && strLen(d.followUpAction, 0, 400) &&
+strLen(d.teacherUid, 1, 128) && strLen(d.teacherName, 1, 100) &&
+d.createdAt is timestamp && d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+function isValidQuestionPaper(d) {
+return exactKeys(d, ['title','className','section','subject','examType','durationLabel','instructions','totalMarks','questions','teacherUid','teacherName','createdAt','updatedAt']) &&
+strLen(d.title, 3, 140) && strLen(d.className, 2, 80) && strLen(d.section, 0, 10) &&
+strLen(d.subject, 2, 80) && strLen(d.examType, 0, 80) && strLen(d.durationLabel, 0, 40) &&
+strLen(d.instructions, 0, 400) && numIn(d.totalMarks, 0, 500) &&
+d.questions is list && d.questions.size() >= 1 && d.questions.size() <= 60 &&
+strLen(d.teacherUid, 1, 128) && strLen(d.teacherName, 1, 100) &&
+d.createdAt is timestamp && d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+function isValidSyllabusProgress(d) {
+return exactKeys(d, ['className','section','subject','monthLabel','chapterName','totalTopics','completedTopics','status','targetDate','lessonNotes','teacherUid','teacherName','createdAt','updatedAt']) &&
+strLen(d.className, 2, 80) && strLen(d.section, 0, 10) && strLen(d.subject, 2, 80) &&
+strLen(d.monthLabel, 2, 30) && strLen(d.chapterName, 2, 140) &&
+numIn(d.totalTopics, 1, 200) && numIn(d.completedTopics, 0, 200) &&
+d.status in ['Pending','In Progress','Completed'] && strLen(d.targetDate, 0, 20) &&
+strLen(d.lessonNotes, 0, 300) && strLen(d.teacherUid, 1, 128) && strLen(d.teacherName, 1, 100) &&
+d.createdAt is timestamp && d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+function isValidClassNotice(d) {
+return exactKeys(d, ['className','section','category','title','message','eventDate','urgent','teacherUid','teacherName','createdAt','updatedAt']) &&
+strLen(d.className, 2, 80) && strLen(d.section, 0, 10) && strLen(d.category, 2, 60) &&
+strLen(d.title, 3, 140) && strLen(d.message, 5, 800) && strLen(d.eventDate, 0, 20) &&
+d.urgent is bool && strLen(d.teacherUid, 1, 128) && strLen(d.teacherName, 1, 100) &&
+d.createdAt is timestamp && d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+function studentOwnRollNo() {
+return exists(/databases/$(database)/documents/portal_users/$(request.auth.uid))
+  ? get(/databases/$(database)/documents/portal_users/$(request.auth.uid)).data.rollNo
+  : '';
+}
+function isValidHomeworkSubmission(d) {
+return exactKeys(d, ['studentUid','studentName','studentRollNo','className','section','subject','homeworkTitle','submissionNote','attachmentUrl','attachmentType','status','marksObtained','maxMarks','teacherRemark','gradedByUid','gradedByName','createdAt','updatedAt']) &&
+strLen(d.studentUid, 1, 128) && strLen(d.studentName, 1, 120) && strLen(d.studentRollNo, 0, 40) &&
+strLen(d.className, 2, 80) && strLen(d.section, 0, 10) && strLen(d.subject, 2, 100) &&
+strLen(d.homeworkTitle, 2, 160) && strLen(d.submissionNote, 0, 600) &&
+strLen(d.attachmentUrl, 0, 250000) && d.attachmentType in ['image','pdf','text'] &&
+d.status in ['Submitted','Graded'] && numIn(d.marksObtained, 0, 100) && numIn(d.maxMarks, 1, 100) &&
+strLen(d.teacherRemark, 0, 500) && strLen(d.gradedByUid, 0, 128) && strLen(d.gradedByName, 0, 100) &&
+d.createdAt is timestamp && d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+function isValidTeacherDailyDiary(d) {
+return exactKeys(d, ['entryDate','className','section','subject','chapterTaught','topicsSummary','nextDayGoal','homeworkAssigned','teacherUid','teacherName','createdAt','updatedAt']) &&
+strLen(d.entryDate, 8, 20) && strLen(d.className, 2, 80) && strLen(d.section, 0, 10) &&
+strLen(d.subject, 2, 100) && strLen(d.chapterTaught, 2, 160) && strLen(d.topicsSummary, 4, 1000) &&
+strLen(d.nextDayGoal, 2, 600) && strLen(d.homeworkAssigned, 0, 400) &&
+strLen(d.teacherUid, 1, 128) && strLen(d.teacherName, 1, 100) &&
+d.createdAt is timestamp && d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+function isValidStudentDoubt(d) {
+return exactKeys(d, ['studentUid','studentName','studentRollNo','className','subject','chapterTitle','questionText','status','teacherReply','repliedByUid','repliedByName','createdAt','updatedAt']) &&
+strLen(d.studentUid, 1, 128) && strLen(d.studentName, 1, 120) && strLen(d.studentRollNo, 0, 40) &&
+strLen(d.className, 2, 80) && strLen(d.subject, 2, 100) && strLen(d.chapterTitle, 0, 160) &&
+strLen(d.questionText, 4, 1000) && d.status in ['Pending','Answered'] &&
+strLen(d.teacherReply, 0, 1200) && strLen(d.repliedByUid, 0, 128) && strLen(d.repliedByName, 0, 100) &&
+d.createdAt is timestamp && d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+function isValidStudentLeave(d) {
+return exactKeys(d, ['studentUid','studentName','studentRollNo','className','leaveType','fromDate','toDate','reason','parentMobile','status','reviewedByUid','reviewedByName','reviewNote','createdAt','updatedAt']) &&
+strLen(d.studentUid, 1, 128) && strLen(d.studentName, 1, 120) && strLen(d.studentRollNo, 0, 40) &&
+strLen(d.className, 2, 80) && d.leaveType in ['Sick','Family','Urgent','Other'] &&
+strLen(d.fromDate, 8, 20) && strLen(d.toDate, 8, 20) && strLen(d.reason, 4, 600) &&
+strLen(d.parentMobile, 0, 20) && d.status in ['Pending','Approved','Rejected'] &&
+strLen(d.reviewedByUid, 0, 128) && strLen(d.reviewedByName, 0, 100) && strLen(d.reviewNote, 0, 300) &&
+d.createdAt is timestamp && d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+function isValidStudentAttendanceStat(d) {
+return exactKeys(d, ['rollNo','studentName','className','presentDays','absentDays','leaveDays','totalDays','attendancePct','lastDate','updatedAt']) &&
+strLen(d.rollNo, 1, 40) && strLen(d.studentName, 1, 120) && strLen(d.className, 1, 80) &&
+numIn(d.presentDays, 0, 400) && numIn(d.absentDays, 0, 400) && numIn(d.leaveDays, 0, 400) &&
+numIn(d.totalDays, 0, 400) && numIn(d.attendancePct, 0, 100) && strLen(d.lastDate, 0, 20) &&
+d.updatedAt is timestamp && d.updatedAt == request.time;
+}
+match /site_settings/{settingId} {
+allow get: if isValidId(settingId);
+allow list: if true;
+allow create, update: if isSignedIn() && isValidId(settingId) && isValidSiteSettings(incoming()) && isAdmin();
+allow delete: if isSignedIn() && isValidId(settingId) && isAdmin();
+}
+match /notices/{noticeId} {
+allow get: if isValidId(noticeId);
+allow list: if true;
+allow create: if isSignedIn() && isValidId(noticeId) && isValidSchoolNotice(incoming()) && incoming().createdAt == request.time && isAdmin();
+allow update: if isSignedIn() && isValidId(noticeId) && isValidSchoolNotice(incoming()) &&
+(incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) && isAdmin();
+allow delete: if isSignedIn() && isValidId(noticeId) && isAdmin();
+}
+match /homeworks/{homeworkId} {
+allow get: if isValidId(homeworkId);
+allow list: if true;
+allow create: if isSignedIn() && isValidId(homeworkId) && isValidHomeworkItem(incoming()) && incoming().createdAt == request.time && isStaffOrAdmin();
+allow update: if isSignedIn() && isValidId(homeworkId) && isValidHomeworkItem(incoming()) &&
+(incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) && isStaffOrAdmin();
+allow delete: if isSignedIn() && isValidId(homeworkId) && isStaffOrAdmin();
+}
+match /gallery_items/{galleryId} {
+allow get: if isValidId(galleryId);
+allow list: if true;
+allow create: if isSignedIn() && isValidId(galleryId) && isValidGalleryItem(incoming()) && incoming().createdAt == request.time && isAdmin();
+allow update: if isSignedIn() && isValidId(galleryId) && isValidGalleryItem(incoming()) &&
+(incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) && isAdmin();
+allow delete: if isSignedIn() && isValidId(galleryId) && isAdmin();
+}
+match /merit_records/{recordId} {
+allow get: if isValidId(recordId);
+allow list: if true;
+allow create: if isSignedIn() && isValidId(recordId) && isValidMeritStudentRecord(incoming()) && incoming().createdAt == request.time && isStaffOrAdmin();
+allow update: if isSignedIn() && isValidId(recordId) && isValidMeritStudentRecord(incoming()) &&
+(incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) && isStaffOrAdmin();
+allow delete: if isSignedIn() && isValidId(recordId) && isStaffOrAdmin();
+}
+match /deployments/{deploymentId} {
+allow get: if isSignedIn() && isValidId(deploymentId) && isAdmin();
+allow list: if isSignedIn() && isAdmin();
+allow create: if isSignedIn() && isValidId(deploymentId) && isValidDeploymentRecord(incoming()) && incoming().createdAt == request.time && isAdmin();
+allow update: if isSignedIn() && isValidId(deploymentId) && isValidDeploymentRecord(incoming()) &&
+incoming().createdAt == existing().createdAt && incoming().deployedByUid == existing().deployedByUid &&
+isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'summary']);
+allow delete: if isSignedIn() && isValidId(deploymentId) && isAdmin();
+}
+match /admins/{adminUid} {
+allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+allow list: if isSignedIn() && isAdmin();
+allow create: if isBootstrappedAdmin() && isValidId(adminUid) && isValidAdminRecord(incoming()) && incoming().uid == adminUid;
+allow update: if isBootstrappedAdmin() && isValidId(adminUid) && isValidAdminRecord(incoming()) &&
+incoming().uid == existing().uid && incoming().createdAt == existing().createdAt &&
+incoming().diff(existing()).affectedKeys().hasOnly(['name', 'roleTitle']);
+allow delete: if isBootstrappedAdmin() && isValidId(adminUid);
+}
+match /merit_sheets/{sheetId} {
+allow get: if isSignedIn() && isValidId(sheetId) && (isAdmin() || isClassTeacherFor(existing().className));
+allow list: if isSignedIn() && (isAdmin() || isClassTeacherFor(existing().className));
+allow create: if isSignedIn() && isValidId(sheetId) && isValidMeritSheet(incoming()) &&
+incoming().createdAt == request.time && (isAdmin() || isClassTeacherForSection(incoming().className, incoming().section));
+allow update: if isSignedIn() && isValidId(sheetId) && isValidMeritSheet(incoming()) &&
+incoming().createdAt == existing().createdAt && incoming().authorUid == existing().authorUid &&
+(isAdmin() || (isClassTeacherForSection(existing().className, existing().section) &&
+incoming().className == existing().className && incoming().section == existing().section)) &&
+incoming().diff(existing()).affectedKeys().hasOnly([
+'title', 'schoolName', 'schoolSubtitle', 'className', 'section',
+'examName', 'session', 'classTeacher', 'examIncharge', 'principalName',
+'maxMarksPerSubject', 'studentCount', 'passPercentage', 'subjects', 'authorName', 'updatedAt'
+]);
+allow delete: if isSignedIn() && isValidId(sheetId) && (isAdmin() || isClassTeacherForSection(existing().className, existing().section));
+match /students/{studentId} {
+allow get: if isSignedIn() && isValidId(sheetId) && isValidId(studentId) &&
+(isAdmin() || isClassTeacherFor(get(/databases/$(database)/documents/merit_sheets/$(sheetId)).data.className));
+allow list: if isSignedIn() && isValidId(sheetId) &&
+(isAdmin() || isClassTeacherFor(get(/databases/$(database)/documents/merit_sheets/$(sheetId)).data.className));
+allow create: if isSignedIn() && isValidId(sheetId) && isValidId(studentId) &&
+isValidMeritSheetStudent(incoming(), sheetId) && incoming().createdAt == request.time &&
+existsAfter(/databases/$(database)/documents/merit_sheets/$(sheetId)) &&
+(isAdmin() || isClassTeacherFor(getAfter(/databases/$(database)/documents/merit_sheets/$(sheetId)).data.className));
+allow update: if isSignedIn() && isValidId(sheetId) && isValidId(studentId) &&
+isValidMeritSheetStudent(incoming(), sheetId) &&
+incoming().createdAt == existing().createdAt && incoming().authorUid == existing().authorUid &&
+incoming().sheetId == existing().sheetId &&
+(isAdmin() || isClassTeacherFor(get(/databases/$(database)/documents/merit_sheets/$(sheetId)).data.className)) &&
+incoming().diff(existing()).affectedKeys().hasOnly([
+'rollNo', 'name', 'fatherName', 'marks', 'theoryMarks', 'oralMarks',
+'totalObtained', 'totalMax', 'percentage', 'grade', 'resultStatus', 'rank', 'updatedAt'
+]);
+allow delete: if isSignedIn() && isValidId(sheetId) && isValidId(studentId) &&
+(isAdmin() || isClassTeacherFor(get(/databases/$(database)/documents/merit_sheets/$(sheetId)).data.className));
+}
+}
+match /portal_users/{userId} {
+allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+allow list: if isSignedIn() && isAdmin();
+allow create: if isSignedIn() && isValidId(userId) &&
+isValidPortalUserProfile(incoming(), userId) && incoming().createdAt == request.time && (
+isBootstrappedAdmin() || (
+request.auth.uid == userId && incoming().email == request.auth.token.email && (
+(incoming().role == 'student' && incoming().status == 'approved' && incoming().inviteCodeUsed == '') ||
+(incoming().role == 'teacher' && incoming().status == 'pending' && incoming().inviteCodeUsed == '' && incoming().studentClass == '') ||
+(incoming().role == 'teacher' && incoming().status == 'approved' && hasValidActiveTeacherInvite(incoming().inviteCodeUsed) && incoming().studentClass == '')
+)
+)
+);
+allow update: if isSignedIn() && isValidId(userId) &&
+isValidPortalUserProfile(incoming(), userId) &&
+incoming().uid == existing().uid && incoming().email == existing().email &&
+incoming().createdAt == existing().createdAt && (
+(
+isAdmin() &&
+(!isBootstrappedAdminEmail(existing().email) || isBootstrappedAdmin()) &&
+(incoming().role != 'admin' || isBootstrappedAdmin()) &&
+incoming().diff(existing()).affectedKeys().hasOnly([
+'fullName', 'role', 'status', 'studentClass', 'section', 'rollNo', 'designation', 'updatedAt'
+])
+) || (
+request.auth.uid == userId && existing().status != 'blocked' &&
+incoming().role == existing().role && incoming().status == existing().status &&
+incoming().inviteCodeUsed == existing().inviteCodeUsed &&
+(existing().role != 'teacher' || incoming().studentClass == existing().studentClass) &&
+incoming().diff(existing()).affectedKeys().hasOnly([
+'fullName', 'studentClass', 'rollNo', 'designation', 'updatedAt'
+])
+)
+);
+allow delete: if isSignedIn() && isValidId(userId) && isAdmin() &&
+(!isBootstrappedAdminEmail(existing().email) || isBootstrappedAdmin());
+}
+match /teacher_invites/{codeId} {
+allow get: if isSignedIn() && isValidInviteCode(codeId) && isAdmin();
+allow list: if isSignedIn() && isAdmin();
+allow create: if isSignedIn() && isValidInviteCode(codeId) &&
+isValidTeacherInviteCode(incoming(), codeId) && incoming().createdAt == request.time && isAdmin();
+allow update: if isSignedIn() && isValidInviteCode(codeId) &&
+isValidTeacherInviteCode(incoming(), codeId) &&
+incoming().code == existing().code && incoming().createdByUid == existing().createdByUid &&
+incoming().createdAt == existing().createdAt && isAdmin() &&
+incoming().diff(existing()).affectedKeys().hasOnly(['label', 'active', 'updatedAt']);
+allow delete: if isSignedIn() && isValidInviteCode(codeId) && isAdmin();
+}
+match /admission_applications/{appId} {
+allow get: if isSignedIn() && isValidId(appId) && isAdmin();
+allow list: if isSignedIn() && isAdmin();
+allow create: if isValidId(appId) && isValidAdmissionApplication(incoming(), appId) &&
+incoming().praveshank == '' && incoming().applicationStatus == 'Pending' && incoming().officeRemarks == '' &&
+(incoming().feeStatus in ['Pay at Counter', 'Pending Verification'] || (incoming().formFeeAmount == 0 && incoming().feeStatus == 'Paid')) &&
+incoming().createdAt == request.time;
+allow update: if isSignedIn() && isValidId(appId) && isValidAdmissionApplication(incoming(), appId) &&
+incoming().appNo == existing().appNo && incoming().createdAt == existing().createdAt &&
+isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+'praveshank', 'feeStatus', 'feeTransactionRef', 'applicationStatus', 'officeRemarks', 'updatedAt'
+]);
+allow delete: if isSignedIn() && isValidId(appId) && isAdmin();
+}
+match /admission_receipts/{appId} {
+allow get: if isValidId(appId);
+allow list: if isSignedIn() && isAdmin();
+allow create: if isValidId(appId) && isValidAdmissionReceipt(incoming(), appId) &&
+(incoming().feeStatus in ['Pay at Counter', 'Pending Verification'] || (incoming().formFeeAmount == 0 && incoming().feeStatus == 'Paid')) &&
+incoming().createdAt == request.time &&
+existsAfter(/databases/$(database)/documents/admission_applications/$(appId));
+allow update: if isSignedIn() && isValidId(appId) && isValidAdmissionReceipt(incoming(), appId) &&
+incoming().appNo == existing().appNo && incoming().receiptNo == existing().receiptNo &&
+incoming().createdAt == existing().createdAt && isAdmin() &&
+incoming().diff(existing()).affectedKeys().hasOnly(['feeStatus', 'feeTransactionRef', 'updatedAt']);
+allow delete: if isSignedIn() && isValidId(appId) && isAdmin();
+}
+match /students/{studentId} {
+allow get: if isSignedIn() && isValidId(studentId) && isStaffOrAdmin();
+allow list: if isSignedIn() && isStaffOrAdmin();
+allow create: if isSignedIn() && isValidId(studentId) && isValidStudentDirectoryRecord(incoming()) &&
+incoming().createdAt == request.time && isAdmin();
+allow update: if isSignedIn() && isValidId(studentId) && isValidStudentDirectoryRecord(incoming()) &&
+(incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) && isAdmin();
+allow delete: if isSignedIn() && isValidId(studentId) && isAdmin();
+}
+match /faculty_members/{memberId} {
+allow get: if isValidId(memberId);
+allow list: if true;
+allow create: if isSignedIn() && isValidId(memberId) && isValidFacultyMemberRecord(incoming()) &&
+incoming().createdAt == request.time && isAdmin();
+allow update: if isSignedIn() && isValidId(memberId) && isValidFacultyMemberRecord(incoming()) &&
+(incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) && isAdmin();
+allow delete: if isSignedIn() && isValidId(memberId) && isAdmin();
+}
+match /fee_structure/{feeId} {
+allow get: if isValidId(feeId);
+allow list: if true;
+allow create, update: if isSignedIn() && isValidId(feeId) && isValidFeeStructureRow(incoming()) && isAdmin();
+allow delete: if isSignedIn() && isValidId(feeId) && isAdmin();
+}
+match /school_inquiries/{inquiryId} {
+allow get: if isSignedIn() && isValidId(inquiryId) && isStaffOrAdmin();
+allow list: if isSignedIn() && isStaffOrAdmin();
+allow create: if isValidId(inquiryId) && isValidSchoolInquiry(incoming(), inquiryId) &&
+incoming().status == 'New' && incoming().adminReply == '' && incoming().createdAt == request.time;
+allow update: if isSignedIn() && isValidId(inquiryId) && isValidSchoolInquiry(incoming(), inquiryId) &&
+incoming().ticketId == existing().ticketId && incoming().createdAt == existing().createdAt &&
+isStaffOrAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminReply', 'updatedAt']);
+allow delete: if isSignedIn() && isValidId(inquiryId) && isAdmin();
+}
+match /fee_payments/{paymentId} {
+allow get: if isSignedIn() && isValidId(paymentId) && (isStaffOrAdmin() || (studentOwnRollNo() != '' && resource.data.rollNo == studentOwnRollNo()));
+allow list: if isSignedIn() && (isStaffOrAdmin() || (studentOwnRollNo() != '' && resource.data.rollNo == studentOwnRollNo()));
+allow create: if isSignedIn() && isValidId(paymentId) && isValidFeePaymentLedgerEntry(incoming()) &&
+incoming().createdAt == request.time && isStaffOrAdmin();
+allow update: if isSignedIn() && isValidId(paymentId) && isValidFeePaymentLedgerEntry(incoming()) &&
+(incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) && isStaffOrAdmin();
+allow delete: if isSignedIn() && isValidId(paymentId) && isAdmin();
+}
+match /attendance_records/{recordId} {
+allow get: if isSignedIn() && isValidId(recordId) && isStaffOrAdmin();
+allow list: if isSignedIn() && isStaffOrAdmin();
+allow create, update: if isSignedIn() && isValidId(recordId) && isValidAttendanceSheet(incoming()) && isStaffOrAdmin();
+allow delete: if isSignedIn() && isValidId(recordId) && isAdmin();
+}
+match /exam_timetables/{itemId} {
+allow get: if isValidId(itemId);
+allow list: if true;
+allow create: if isSignedIn() && isValidId(itemId) && isValidExamTimetable(incoming()) &&
+incoming().createdAt == request.time && isStaffOrAdmin();
+allow update: if isSignedIn() && isValidId(itemId) && isValidExamTimetable(incoming()) && isStaffOrAdmin();
+allow delete: if isSignedIn() && isValidId(itemId) && isStaffOrAdmin();
+}
+match /holiday_calendar/{itemId} {
+allow get: if isValidId(itemId);
+allow list: if true;
+allow create: if isSignedIn() && isValidId(itemId) && isValidHolidayEntry(incoming()) &&
+incoming().createdAt == request.time && isAdmin();
+allow update: if isSignedIn() && isValidId(itemId) && isValidHolidayEntry(incoming()) && isAdmin();
+allow delete: if isSignedIn() && isValidId(itemId) && isAdmin();
+}
+match /bus_routes/{routeId} {
+allow get: if isValidId(routeId);
+allow list: if true;
+allow create, update: if isSignedIn() && isValidId(routeId) && isValidBusRoute(incoming()) && isAdmin();
+allow delete: if isSignedIn() && isValidId(routeId) && isAdmin();
+}
+match /school_accounts/{entryId} {
+allow get: if isSignedIn() && isValidId(entryId) && isAdmin();
+allow list: if isSignedIn() && isAdmin();
+allow create: if isSignedIn() && isValidId(entryId) && isValidSchoolAccountEntry(incoming()) &&
+incoming().createdAt == request.time && isAdmin();
+allow update: if isSignedIn() && isValidId(entryId) && isValidSchoolAccountEntry(incoming()) && isAdmin();
+allow delete: if isSignedIn() && isValidId(entryId) && isAdmin();
+}
+match /issued_certificates/{certId} {
+allow get: if isSignedIn() && isValidId(certId) && isStaffOrAdmin();
+allow list: if isSignedIn() && isStaffOrAdmin();
+allow create: if isSignedIn() && isValidId(certId) && isValidIssuedCertificate(incoming()) &&
+incoming().createdAt == request.time && isStaffOrAdmin();
+allow update: if isSignedIn() && isValidId(certId) && isValidIssuedCertificate(incoming()) && isStaffOrAdmin();
+allow delete: if isSignedIn() && isValidId(certId) && isAdmin();
+}
+match /report_cards/{cardId} {
+allow get: if isValidId(cardId);
+allow list: if true;
+allow create: if isSignedIn() && isValidId(cardId) && isValidReportCard(incoming()) &&
+incoming().createdAt == request.time && isStaffOrAdmin();
+allow update: if isSignedIn() && isValidId(cardId) && isValidReportCard(incoming()) &&
+(incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) && isStaffOrAdmin();
+allow delete: if isSignedIn() && isValidId(cardId) && isAdmin();
+}
+match /study_materials/{materialId} {
+allow get: if isSignedIn() && isValidId(materialId);
+allow list: if isSignedIn();
+allow create: if isSignedIn() && isValidId(materialId) && isValidStudyMaterial(incoming()) &&
+incoming().createdAt == request.time && isStaffOrAdmin();
+allow update: if isSignedIn() && isValidId(materialId) && isValidStudyMaterial(incoming()) && isStaffOrAdmin();
+allow delete: if isSignedIn() && isValidId(materialId) && isStaffOrAdmin();
+}
+match /library_books/{bookId} {
+allow get: if isSignedIn() && isValidId(bookId) && isStaffOrAdmin();
+allow list: if isSignedIn() && isStaffOrAdmin();
+allow create, update: if isSignedIn() && isValidId(bookId) && isValidLibraryBook(incoming()) && isStaffOrAdmin();
+allow delete: if isSignedIn() && isValidId(bookId) && isAdmin();
+}
+match /library_issues/{issueId} {
+allow get: if isSignedIn() && isValidId(issueId) && isStaffOrAdmin();
+allow list: if isSignedIn() && isStaffOrAdmin();
+allow create, update: if isSignedIn() && isValidId(issueId) && isValidLibraryIssue(incoming()) && isStaffOrAdmin();
+allow delete: if isSignedIn() && isValidId(issueId) && isAdmin();
+}
+match /staff_leaves/{recordId} {
+allow get: if isSignedIn() && isValidId(recordId) && isStaffOrAdmin();
+allow list: if isSignedIn() && isStaffOrAdmin();
+allow create: if isSignedIn() && isValidId(recordId) && isValidStaffLeaveProxy(incoming()) &&
+(isAdmin() || (isApprovedTeacher() && incoming().recordType == 'leave' && incoming().status == 'Pending'));
+allow update: if isSignedIn() && isValidId(recordId) && isValidStaffLeaveProxy(incoming()) && isAdmin();
+allow delete: if isSignedIn() && isValidId(recordId) && isAdmin();
+}
+match /inventory_items/{itemId} {
+allow get: if isSignedIn() && isValidId(itemId) && isAdmin();
+allow list: if isSignedIn() && isAdmin();
+allow create, update: if isSignedIn() && isValidId(itemId) && isValidInventoryItem(incoming()) && isAdmin();
+allow delete: if isSignedIn() && isValidId(itemId) && isAdmin();
+}
+match /visitor_passes/{passId} {
+allow get: if isSignedIn() && isValidId(passId) && isStaffOrAdmin();
+allow list: if isSignedIn() && isStaffOrAdmin();
+allow create, update: if isSignedIn() && isValidId(passId) && isValidVisitorPass(incoming()) && isStaffOrAdmin();
+allow delete: if isSignedIn() && isValidId(passId) && isAdmin();
+}
+match /alumni_records/{alumniId} {
+allow get: if isValidId(alumniId);
+allow list: if true;
+allow create, update: if isSignedIn() && isValidId(alumniId) && isValidAlumniRecord(incoming()) && isAdmin();
+allow delete: if isSignedIn() && isValidId(alumniId) && isAdmin();
+}
+match /teacher_timetables/{slotId} {
+allow get, list: if isSignedIn() && isStaffOrAdmin();
+allow create: if isSignedIn() && isValidId(slotId) && isValidTeacherTimetable(incoming()) &&
+(isAdmin() || (isApprovedTeacher() && incoming().teacherUid == request.auth.uid));
+allow update: if isSignedIn() && isValidId(slotId) && isValidTeacherTimetable(incoming()) &&
+(isAdmin() || (isApprovedTeacher() && existing().teacherUid == request.auth.uid && incoming().teacherUid == request.auth.uid));
+allow delete: if isSignedIn() && isValidId(slotId) &&
+(isAdmin() || (isApprovedTeacher() && existing().teacherUid == request.auth.uid));
+}
+match /teacher_salary_slips/{slipId} {
+allow get, list: if isSignedIn() && (isAdmin() || (isApprovedTeacher() &&
+(resource.data.teacherUid == request.auth.uid ||
+(resource.data.teacherEmail != '' && request.auth.token.email != null && resource.data.teacherEmail == request.auth.token.email.lower()))));
+allow create: if isSignedIn() && isValidId(slipId) && isValidTeacherSalarySlip(incoming()) &&
+incoming().createdAt == request.time && isAdmin();
+allow update: if isSignedIn() && isValidId(slipId) && isValidTeacherSalarySlip(incoming()) && isAdmin();
+allow delete: if isSignedIn() && isValidId(slipId) && isAdmin();
+}
+match /student_remarks/{remarkId} {
+allow get, list: if isSignedIn() && isStaffOrAdmin();
+allow create: if isSignedIn() && isValidId(remarkId) && isValidStudentRemark(incoming()) &&
+incoming().createdAt == request.time && incoming().teacherUid == request.auth.uid && isStaffOrAdmin();
+allow update: if isSignedIn() && isValidId(remarkId) && isValidStudentRemark(incoming()) &&
+(isAdmin() || (isApprovedTeacher() && existing().teacherUid == request.auth.uid));
+allow delete: if isSignedIn() && isValidId(remarkId) &&
+(isAdmin() || (isApprovedTeacher() && existing().teacherUid == request.auth.uid));
+}
+match /teacher_question_papers/{paperId} {
+allow get, list: if isSignedIn() && isStaffOrAdmin();
+allow create: if isSignedIn() && isValidId(paperId) && isValidQuestionPaper(incoming()) &&
+incoming().createdAt == request.time && incoming().teacherUid == request.auth.uid && isStaffOrAdmin();
+allow update: if isSignedIn() && isValidId(paperId) && isValidQuestionPaper(incoming()) &&
+(isAdmin() || (isApprovedTeacher() && existing().teacherUid == request.auth.uid && incoming().teacherUid == request.auth.uid));
+allow delete: if isSignedIn() && isValidId(paperId) &&
+(isAdmin() || (isApprovedTeacher() && existing().teacherUid == request.auth.uid));
+}
+match /teacher_syllabus_progress/{itemId} {
+allow get, list: if isSignedIn() && isStaffOrAdmin();
+allow create: if isSignedIn() && isValidId(itemId) && isValidSyllabusProgress(incoming()) &&
+incoming().createdAt == request.time && incoming().teacherUid == request.auth.uid && isStaffOrAdmin();
+allow update: if isSignedIn() && isValidId(itemId) && isValidSyllabusProgress(incoming()) &&
+(isAdmin() || (isApprovedTeacher() && existing().teacherUid == request.auth.uid && incoming().teacherUid == request.auth.uid));
+allow delete: if isSignedIn() && isValidId(itemId) &&
+(isAdmin() || (isApprovedTeacher() && existing().teacherUid == request.auth.uid));
+}
+match /class_notices/{noticeId} {
+allow get, list: if isSignedIn();
+allow create: if isSignedIn() && isValidId(noticeId) && isValidClassNotice(incoming()) &&
+incoming().createdAt == request.time && incoming().teacherUid == request.auth.uid && isStaffOrAdmin();
+allow update: if isSignedIn() && isValidId(noticeId) && isValidClassNotice(incoming()) &&
+(isAdmin() || (isApprovedTeacher() && existing().teacherUid == request.auth.uid && incoming().teacherUid == request.auth.uid));
+allow delete: if isSignedIn() && isValidId(noticeId) &&
+(isAdmin() || (isApprovedTeacher() && existing().teacherUid == request.auth.uid));
+}
+match /weekly_tests/{testId} {
+allow get, list: if isSignedIn();
+allow create: if isSignedIn() && isValidId(testId) && isValidWeeklyTest(incoming()) &&
+incoming().createdAt == request.time && isAdmin();
+allow update: if isSignedIn() && isValidId(testId) && isAdmin();
+allow delete: if isSignedIn() && isValidId(testId) && isAdmin();
+}
+match /weekly_test_attempts/{attemptId} {
+allow get, list: if isSignedIn() && (isStaffOrAdmin() || resource.data.studentUid == request.auth.uid);
+allow create: if isSignedIn() && isValidId(attemptId) && isValidWeeklyTestAttempt(incoming(), attemptId);
+allow delete: if isSignedIn() && isValidId(attemptId) && isAdmin();
+}
+match /weekly_test_toppers/{classKey} {
+allow get: if isValidId(classKey);
+allow list: if true;
+allow create: if isSignedIn() && isValidId(classKey) && isValidWeeklyTestTopper(incoming());
+allow update: if isSignedIn() && isValidId(classKey) && isValidWeeklyTestTopper(incoming()) &&
+(isAdmin() || incoming().percentage >= existing().percentage || incoming().weekLabel != existing().weekLabel);
+allow delete: if isSignedIn() && isValidId(classKey) && isAdmin();
+}
+match /homework_submissions/{submissionId} {
+allow get, list: if isSignedIn() && (isStaffOrAdmin() || resource.data.studentUid == request.auth.uid);
+allow create: if isSignedIn() && isValidId(submissionId) && isValidHomeworkSubmission(incoming()) &&
+incoming().studentUid == request.auth.uid && incoming().status == 'Submitted' &&
+incoming().marksObtained == 0 && incoming().teacherRemark == '' &&
+incoming().createdAt == request.time;
+allow update: if isSignedIn() && isValidId(submissionId) && isValidHomeworkSubmission(incoming()) &&
+incoming().studentUid == existing().studentUid && incoming().createdAt == existing().createdAt &&
+isStaffOrAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+'status','marksObtained','maxMarks','teacherRemark','gradedByUid','gradedByName','updatedAt'
+]);
+allow delete: if isSignedIn() && isValidId(submissionId) &&
+(isAdmin() || (resource.data.studentUid == request.auth.uid && resource.data.status == 'Submitted'));
+}
+match /teacher_daily_diaries/{diaryId} {
+allow get, list: if isSignedIn() && isStaffOrAdmin();
+allow create: if isSignedIn() && isValidId(diaryId) && isValidTeacherDailyDiary(incoming()) &&
+incoming().teacherUid == request.auth.uid && incoming().createdAt == request.time && isStaffOrAdmin();
+allow update: if isSignedIn() && isValidId(diaryId) && isValidTeacherDailyDiary(incoming()) &&
+incoming().createdAt == existing().createdAt &&
+(isAdmin() || (isApprovedTeacher() && existing().teacherUid == request.auth.uid && incoming().teacherUid == request.auth.uid));
+allow delete: if isSignedIn() && isValidId(diaryId) &&
+(isAdmin() || (isApprovedTeacher() && existing().teacherUid == request.auth.uid));
+}
+match /student_doubts/{doubtId} {
+allow get, list: if isSignedIn() && (isStaffOrAdmin() || resource.data.studentUid == request.auth.uid);
+allow create: if isSignedIn() && isValidId(doubtId) && isValidStudentDoubt(incoming()) &&
+incoming().studentUid == request.auth.uid && incoming().status == 'Pending' &&
+incoming().teacherReply == '' && incoming().createdAt == request.time;
+allow update: if isSignedIn() && isValidId(doubtId) && isValidStudentDoubt(incoming()) &&
+incoming().studentUid == existing().studentUid && incoming().createdAt == existing().createdAt &&
+isStaffOrAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+'status','teacherReply','repliedByUid','repliedByName','updatedAt'
+]);
+allow delete: if isSignedIn() && isValidId(doubtId) &&
+(isAdmin() || resource.data.studentUid == request.auth.uid);
+}
+match /student_leaves/{leaveId} {
+allow get, list: if isSignedIn() && (isStaffOrAdmin() || resource.data.studentUid == request.auth.uid);
+allow create: if isSignedIn() && isValidId(leaveId) && isValidStudentLeave(incoming()) &&
+incoming().studentUid == request.auth.uid && incoming().status == 'Pending' &&
+incoming().reviewNote == '' && incoming().createdAt == request.time;
+allow update: if isSignedIn() && isValidId(leaveId) && isValidStudentLeave(incoming()) &&
+incoming().studentUid == existing().studentUid && incoming().createdAt == existing().createdAt &&
+isStaffOrAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+'status','reviewedByUid','reviewedByName','reviewNote','updatedAt'
+]);
+allow delete: if isSignedIn() && isValidId(leaveId) &&
+(isAdmin() || (resource.data.studentUid == request.auth.uid && resource.data.status == 'Pending'));
+}
+match /student_attendance_stats/{statId} {
+allow get, list: if isSignedIn() && (isStaffOrAdmin() || (studentOwnRollNo() != '' && resource.data.rollNo == studentOwnRollNo()));
+allow create, update: if isSignedIn() && isValidId(statId) && isValidStudentAttendanceStat(incoming()) && isStaffOrAdmin();
+allow delete: if isSignedIn() && isValidId(statId) && isAdmin();
+}
+}
+}

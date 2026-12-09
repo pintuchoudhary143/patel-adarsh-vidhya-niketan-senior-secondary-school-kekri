@@ -1,0 +1,1301 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Dynamic school website configuration, announcements, and banner settings.",
+      "type": "object",
+      "properties": {
+        "schoolNameHindi": {
+          "type": "string",
+          "description": "Official school name in Hindi",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "schoolNameEnglish": {
+          "type": "string",
+          "description": "Official school name in English",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "rbseCode": {
+          "type": "string",
+          "description": "RBSE Affiliation Code",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "principalName": {
+          "type": "string",
+          "description": "Principal full name",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "examHeadName": {
+          "type": "string",
+          "description": "Exam & IT Head full name",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "heroBannerTitle": {
+          "type": "string",
+          "description": "Dynamic homepage hero banner title",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "heroBannerSubtitle": {
+          "type": "string",
+          "description": "Dynamic homepage hero banner subtitle",
+          "minLength": 2,
+          "maxLength": 300
+        },
+        "admissionOpenStatus": {
+          "type": "string",
+          "description": "Admission banner status text",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "dailySanskritQuote": {
+          "type": "string",
+          "description": "Daily Sanskrit Subhashit shown on dashboard",
+          "minLength": 2,
+          "maxLength": 300
+        },
+        "dailyHindiMeaning": {
+          "type": "string",
+          "description": "Hindi meaning of the daily Sanskrit quote",
+          "minLength": 2,
+          "maxLength": 400
+        },
+        "contactPhone": {
+          "type": "string",
+          "description": "School official contact phone",
+          "minLength": 5,
+          "maxLength": 40
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "School official contact email",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "heroImageUrl": {
+          "type": "string",
+          "description": "Homepage hero banner image URL or compressed data URL",
+          "maxLength": 200000
+        },
+        "campusAddress": { "type": "string", "maxLength": 300 },
+        "campusLandmark": { "type": "string", "maxLength": 200 },
+        "officeTimings": { "type": "string", "maxLength": 120 },
+        "principalQualification": { "type": "string", "maxLength": 120 },
+        "principalExperience": { "type": "string", "maxLength": 120 },
+        "principalQuote": { "type": "string", "maxLength": 300 },
+        "principalMessage": { "type": "string", "maxLength": 1500 },
+        "statEstablished": { "type": "string", "maxLength": 40 },
+        "statStudents": { "type": "string", "maxLength": 40 },
+        "statBoardResult": { "type": "string", "maxLength": 40 },
+        "statFaculty": { "type": "string", "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "instagramHandle": { "type": "string", "maxLength": 100 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "youtubeHandle": { "type": "string", "maxLength": 100 },
+        "youtubeUrl": { "type": "string", "maxLength": 300 },
+        "facebookName": { "type": "string", "maxLength": 160 },
+        "facebookUrl": { "type": "string", "maxLength": 400 },
+        "googleMapsUrl": { "type": "string", "maxLength": 400 },
+        "admissionFormFee": { "type": "number", "minimum": 0, "maximum": 5000 },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of admin who updated settings",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "schoolNameHindi",
+        "schoolNameEnglish",
+        "rbseCode",
+        "principalName",
+        "examHeadName",
+        "heroBannerTitle",
+        "heroBannerSubtitle",
+        "admissionOpenStatus",
+        "dailySanskritQuote",
+        "dailyHindiMeaning",
+        "contactPhone",
+        "contactEmail",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "SchoolNotice": {
+      "title": "SchoolNotice",
+      "description": "Dynamic school notice board item published from the Admin Panel.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "category": { "type": "string", "enum": ["Exam", "Admission", "Holiday", "Academic", "Event"] },
+        "description": { "type": "string", "minLength": 2, "maxLength": 1500 },
+        "dateText": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "isUrgent": { "type": "boolean" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "description", "dateText", "isUrgent", "authorUid", "authorName", "createdAt", "updatedAt"]
+    },
+    "HomeworkItem": {
+      "title": "HomeworkItem",
+      "description": "Daily homework assignment published by teachers or administrators.",
+      "type": "object",
+      "properties": {
+        "classLevel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 1500 },
+        "dueDate": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classLevel", "subject", "title", "description", "dueDate", "authorUid", "authorName", "createdAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "School luxury photo and video gallery entry across 8 institutional albums including Board Merit Toppers and Sports.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "BoardMeritToppers",
+            "AnnualFunction",
+            "NationalDays",
+            "Sports",
+            "ScienceExhibition",
+            "Cultural",
+            "Campus",
+            "EducationalTours",
+            "ComputerLab",
+            "ScienceLab"
+          ]
+        },
+        "mediaType": { "type": "string", "enum": ["photo", "video"] },
+        "imageUrl": { "type": "string", "minLength": 4, "maxLength": 200000 },
+        "videoUrl": { "type": "string", "maxLength": 500 },
+        "caption": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "eventDate": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "sportName": { "type": "string", "maxLength": 100 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentClass": { "type": "string", "maxLength": 80 },
+        "rank": { "type": "string", "maxLength": 40 },
+        "percentage": { "type": "string", "maxLength": 20 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "imageUrl", "caption", "eventDate", "authorUid", "createdAt"]
+    },
+    "MeritStudentRecord": {
+      "title": "MeritStudentRecord",
+      "description": "Cloud-stored student merit and topper showcase entry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "rollNo": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "fatherName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "className": { "type": "string", "maxLength": 80 },
+        "session": { "type": "string", "maxLength": 30 },
+        "photoUrl": { "type": "string", "maxLength": 250000 },
+        "percentage": { "type": "number" },
+        "computerMarks": { "type": "number" },
+        "badge": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "rank": { "type": "number" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "rollNo", "fatherName", "percentage", "computerMarks", "badge", "rank", "authorUid", "createdAt", "updatedAt"]
+    },
+    "StudentDirectoryRecord": {
+      "title": "StudentDirectoryRecord",
+      "description": "Master Admin managed enrolled student register record (PII isolated to Staff/Admin).",
+      "type": "object",
+      "properties": {
+        "scholarNo": { "type": "string", "maxLength": 40 },
+        "rollNo": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "fatherName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "motherName": { "type": "string", "maxLength": 120 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "section": { "type": "string", "maxLength": 20 },
+        "dob": { "type": "string", "maxLength": 30 },
+        "category": { "type": "string", "maxLength": 40 },
+        "mobile": { "type": "string", "maxLength": 20 },
+        "address": { "type": "string", "maxLength": 300 },
+        "busOpted": { "type": "boolean" },
+        "photoUrl": { "type": "string", "maxLength": 200000 },
+        "session": { "type": "string", "maxLength": 30 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scholarNo", "rollNo", "studentName", "fatherName", "motherName", "className", "section", "dob", "category", "mobile", "address", "busOpted", "photoUrl", "session", "authorUid", "createdAt", "updatedAt"]
+    },
+    "FacultyMemberRecord": {
+      "title": "FacultyMemberRecord",
+      "description": "Teaching and Administrative faculty profile displayed publicly on SchoolFacultyPage and managed by Master Admin.",
+      "type": "object",
+      "properties": {
+        "nameHindi": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "nameEnglish": { "type": "string", "maxLength": 120 },
+        "designation": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "staffCategory": { "type": "string", "enum": ["teaching", "administrative"] },
+        "department": { "type": "string", "enum": ["science", "arts", "commerce", "computer", "sports", "primary", "administration"] },
+        "subject": { "type": "string", "maxLength": 140 },
+        "qualification": { "type": "string", "maxLength": 140 },
+        "experience": { "type": "string", "maxLength": 60 },
+        "photoUrl": { "type": "string", "maxLength": 200000 },
+        "contactNote": { "type": "string", "maxLength": 120 },
+        "displayOrder": { "type": "number" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameHindi", "nameEnglish", "designation", "staffCategory", "department", "subject", "qualification", "experience", "photoUrl", "contactNote", "displayOrder", "authorUid", "createdAt", "updatedAt"]
+    },
+    "FeeStructureRow": {
+      "title": "FeeStructureRow",
+      "description": "Class-wise annual fee structure separating Tuition Fee (2 installments) and Bus Fee (2 installments).",
+      "type": "object",
+      "properties": {
+        "className": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tuitionInstallment1": { "type": "number", "minimum": 0, "maximum": 500000 },
+        "tuitionInstallment2": { "type": "number", "minimum": 0, "maximum": 500000 },
+        "busInstallment1": { "type": "number", "minimum": 0, "maximum": 500000 },
+        "busInstallment2": { "type": "number", "minimum": 0, "maximum": 500000 },
+        "session": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "notes": { "type": "string", "maxLength": 200 },
+        "displayOrder": { "type": "number", "minimum": 0, "maximum": 200 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["className", "tuitionInstallment1", "tuitionInstallment2", "busInstallment1", "busInstallment2", "session", "notes", "displayOrder", "updatedBy", "updatedAt"]
+    },
+    "SchoolInquiryRecord": {
+      "title": "SchoolInquiryRecord",
+      "description": "Online inquiry and grievance submitted from Contact Page (public write-only create; Admin/Staff read and resolution tracking).",
+      "type": "object",
+      "properties": {
+        "ticketId": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "mobile": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "email": { "type": "string", "maxLength": 150 },
+        "studentClass": { "type": "string", "maxLength": 80 },
+        "category": { "type": "string", "enum": ["admission", "fee", "tc", "grievance", "general"] },
+        "message": { "type": "string", "minLength": 2, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["New", "InProgress", "Resolved"] },
+        "adminReply": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticketId", "name", "mobile", "email", "studentClass", "category", "message", "status", "adminReply", "createdAt", "updatedAt"]
+    },
+    "DeploymentRecord": {
+      "title": "DeploymentRecord",
+      "description": "Cloud hosting and deployment history log entry.",
+      "type": "object",
+      "properties": {
+        "versionTag": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "environment": { "type": "string", "enum": ["Production", "Staging", "Preview"] },
+        "status": { "type": "string", "enum": ["Live", "Completed", "RolledBack"] },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "deployedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "deployedByName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["versionTag", "environment", "status", "summary", "deployedByUid", "deployedByName", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized school staff member with RBAC role (owner, administrator, editor, teacher).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "roleTitle": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "roleTitle", "createdAt"]
+    },
+    "MeritSheet": {
+      "title": "MeritSheet",
+      "description": "Official RBSE class-wise and exam-wise merit list register stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "schoolName": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "schoolSubtitle": { "type": "string", "minLength": 0, "maxLength": 250 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "examName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "session": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "classTeacher": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "examIncharge": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "principalName": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "maxMarksPerSubject": { "type": "number", "minimum": 5, "maximum": 500 },
+        "studentCount": { "type": "number", "minimum": 0, "maximum": 500 },
+        "passPercentage": { "type": "number", "minimum": 0, "maximum": 100 },
+        "subjects": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "type": "object" } },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "schoolName", "schoolSubtitle", "className", "section", "examName", "session", "classTeacher", "examIncharge", "principalName", "maxMarksPerSubject", "studentCount", "passPercentage", "subjects", "authorUid", "authorName", "createdAt", "updatedAt"]
+    },
+    "MeritSheetStudent": {
+      "title": "MeritSheetStudent",
+      "description": "Individual student public merit row inside a MeritSheet subcollection.",
+      "type": "object",
+      "properties": {
+        "sheetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "rollNo": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "fatherName": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "marks": { "type": "object" },
+        "theoryMarks": { "type": "object" },
+        "oralMarks": { "type": "object" },
+        "totalObtained": { "type": "number", "minimum": 0, "maximum": 10000 },
+        "totalMax": { "type": "number", "minimum": 1, "maximum": 10000 },
+        "percentage": { "type": "number", "minimum": 0, "maximum": 100 },
+        "grade": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "resultStatus": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "rank": { "type": "number", "minimum": 1, "maximum": 1000 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sheetId", "rollNo", "name", "fatherName", "marks", "theoryMarks", "oralMarks", "totalObtained", "totalMax", "percentage", "grade", "resultStatus", "rank", "authorUid", "createdAt", "updatedAt"]
+    },
+    "PortalUserProfile": {
+      "title": "PortalUserProfile",
+      "description": "Authenticated school portal user account with RBAC role (admin, teacher, student) and approval status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 150 },
+        "role": { "type": "string", "enum": ["admin", "teacher", "student"] },
+        "status": { "type": "string", "enum": ["approved", "pending", "blocked"] },
+        "studentClass": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "section": { "type": "string", "minLength": 0, "maxLength": 10 },
+        "rollNo": { "type": "string", "minLength": 0, "maxLength": 30 },
+        "designation": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "inviteCodeUsed": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "role", "status", "studentClass", "rollNo", "designation", "inviteCodeUsed", "createdAt", "updatedAt"]
+    },
+    "TeacherInviteCode": {
+      "title": "TeacherInviteCode",
+      "description": "Admin-managed invite code that grants verified instant teacher portal approval on registration.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 6, "maxLength": 40, "pattern": "^[A-Z0-9_-]+$" },
+        "label": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "active": { "type": "boolean" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "label", "active", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "AdmissionApplication": {
+      "title": "AdmissionApplication",
+      "description": "Online school admission application matching official Patel Adarsh Vidya Niketan Vidya Bharati PDF form.",
+      "type": "object",
+      "properties": {
+        "appNo": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "applicationDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "praveshank": { "type": "string", "maxLength": 40 },
+        "studentNameHindi": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "studentNameEnglish": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "dob": { "type": "string", "maxLength": 20 },
+        "dobInWords": { "type": "string", "maxLength": 160 },
+        "religion": { "type": "string", "maxLength": 60 },
+        "caste": { "type": "string", "maxLength": 60 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "bloodGroup": { "type": "string", "maxLength": 30 },
+        "aadharNumber": { "type": "string", "maxLength": 20 },
+        "fatherNameHindi": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "fatherNameEnglish": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "motherNameHindi": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "motherNameEnglish": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "fatherOccupation": { "type": "string", "maxLength": 100 },
+        "fatherMonthlyIncome": { "type": "string", "maxLength": 40 },
+        "isTaxPayer": { "type": "string", "enum": ["Yes", "No"] },
+        "guardianName": { "type": "string", "maxLength": 120 },
+        "mobileWhatsApp": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "email": { "type": "string", "maxLength": 150 },
+        "currentAddress": { "type": "string", "minLength": 4, "maxLength": 300 },
+        "permanentAddress": { "type": "string", "maxLength": 300 },
+        "applyingClass": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "optionalStream": { "type": "string", "maxLength": 100 },
+        "previousSchool": { "type": "string", "maxLength": 160 },
+        "prevClass": { "type": "string", "maxLength": 60 },
+        "prevSession": { "type": "string", "maxLength": 30 },
+        "prevResult": { "type": "string", "maxLength": 40 },
+        "prevMaxMarks": { "type": "string", "maxLength": 20 },
+        "prevObtainedMarks": { "type": "string", "maxLength": 20 },
+        "prevPercentage": { "type": "string", "maxLength": 20 },
+        "hasPhoto": { "type": "boolean" },
+        "photoUrl": { "type": "string", "maxLength": 200000 },
+        "formFeeAmount": { "type": "number" },
+        "feePaymentMode": { "type": "string", "enum": ["Online UPI", "Razorpay Gateway", "Cash at School Counter"] },
+        "feeTransactionRef": { "type": "string", "maxLength": 80 },
+        "feeStatus": { "type": "string", "enum": ["Pay at Counter", "Pending Verification", "Paid"] },
+        "applicationStatus": { "type": "string", "enum": ["Pending", "Approved", "Rejected"] },
+        "officeRemarks": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["appNo", "applicationDate", "praveshank", "studentNameHindi", "studentNameEnglish", "dob", "dobInWords", "religion", "caste", "category", "bloodGroup", "aadharNumber", "fatherNameHindi", "fatherNameEnglish", "motherNameHindi", "motherNameEnglish", "fatherOccupation", "fatherMonthlyIncome", "isTaxPayer", "guardianName", "mobileWhatsApp", "email", "currentAddress", "permanentAddress", "applyingClass", "optionalStream", "previousSchool", "prevClass", "prevSession", "prevResult", "prevMaxMarks", "prevObtainedMarks", "prevPercentage", "hasPhoto", "formFeeAmount", "feePaymentMode", "feeTransactionRef", "feeStatus", "applicationStatus", "officeRemarks", "createdAt", "updatedAt"]
+    },
+    "AdmissionReceipt": {
+      "title": "AdmissionReceipt",
+      "description": "Zero-PII printable digital payment receipt split from AdmissionApplication.",
+      "type": "object",
+      "properties": {
+        "receiptNo": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "appNo": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "applicationDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "studentNameHindi": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "studentNameEnglish": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "fatherNameHindi": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "applyingClass": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "maskedMobile": { "type": "string", "maxLength": 20 },
+        "formFeeAmount": { "type": "number" },
+        "feePaymentMode": { "type": "string", "enum": ["Online UPI", "Razorpay Gateway", "Cash at School Counter"] },
+        "feeTransactionRef": { "type": "string", "maxLength": 80 },
+        "feeStatus": { "type": "string", "enum": ["Pay at Counter", "Pending Verification", "Paid"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["receiptNo", "appNo", "applicationDate", "studentNameHindi", "studentNameEnglish", "fatherNameHindi", "applyingClass", "maskedMobile", "formFeeAmount", "feePaymentMode", "feeTransactionRef", "feeStatus", "createdAt", "updatedAt"]
+    },
+    "FeePaymentLedgerEntry": {
+      "title": "FeePaymentLedgerEntry",
+      "description": "Student tuition and bus installment fee payment receipt entry (Staff/Admin isolated).",
+      "type": "object",
+      "properties": {
+        "receiptNo": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "fatherName": { "type": "string", "maxLength": 120 },
+        "className": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "rollNo": { "type": "string", "maxLength": 30 },
+        "mobile": { "type": "string", "maxLength": 20 },
+        "session": { "type": "string", "maxLength": 30 },
+        "tuitionPaid1": { "type": "number", "minimum": 0, "maximum": 500000 },
+        "tuitionPaid2": { "type": "number", "minimum": 0, "maximum": 500000 },
+        "busPaid1": { "type": "number", "minimum": 0, "maximum": 500000 },
+        "busPaid2": { "type": "number", "minimum": 0, "maximum": 500000 },
+        "totalPaid": { "type": "number", "minimum": 0, "maximum": 2000000 },
+        "paymentMode": { "type": "string", "enum": ["Cash", "UPI", "Bank Transfer", "Cheque"] },
+        "transactionRef": { "type": "string", "maxLength": 80 },
+        "paymentDate": { "type": "string", "maxLength": 30 },
+        "remarks": { "type": "string", "maxLength": 300 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["receiptNo", "studentId", "studentName", "fatherName", "className", "rollNo", "mobile", "session", "tuitionPaid1", "tuitionPaid2", "busPaid1", "busPaid2", "totalPaid", "paymentMode", "transactionRef", "paymentDate", "remarks", "authorUid", "createdAt", "updatedAt"]
+    },
+    "AttendanceSheetRecord": {
+      "title": "AttendanceSheetRecord",
+      "description": "Class-wise daily attendance sheet (Staff/Admin isolated).",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "className": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "section": { "type": "string", "maxLength": 20 },
+        "presentCount": { "type": "number", "minimum": 0, "maximum": 500 },
+        "absentCount": { "type": "number", "minimum": 0, "maximum": 500 },
+        "leaveCount": { "type": "number", "minimum": 0, "maximum": 500 },
+        "entries": { "type": "array", "maxItems": 150 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "className", "section", "presentCount", "absentCount", "leaveCount", "entries", "authorUid", "authorName", "updatedAt"]
+    },
+    "ExamTimetableEntry": {
+      "title": "ExamTimetableEntry",
+      "description": "Publicly readable school exam schedule entry.",
+      "type": "object",
+      "properties": {
+        "examName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "session": { "type": "string", "maxLength": 30 },
+        "className": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "examDate": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "dayName": { "type": "string", "maxLength": 40 },
+        "timeSlot": { "type": "string", "maxLength": 80 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "roomNo": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 200 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["examName", "session", "className", "examDate", "dayName", "timeSlot", "subject", "roomNo", "notes", "authorUid", "createdAt"]
+    },
+    "HolidayCalendarEntry": {
+      "title": "HolidayCalendarEntry",
+      "description": "Publicly readable school holiday calendar entry.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "dayName": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "enum": ["National", "Festival", "Vacation", "ExamPrep", "Local"] },
+        "description": { "type": "string", "maxLength": 400 },
+        "session": { "type": "string", "maxLength": 30 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "dayName", "title", "category", "description", "session", "authorUid", "createdAt"]
+    },
+    "BusRouteEntry": {
+      "title": "BusRouteEntry",
+      "description": "Publicly readable school bus route and driver directory entry.",
+      "type": "object",
+      "properties": {
+        "busNumber": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "routeName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "stopsCovered": { "type": "string", "maxLength": 400 },
+        "morningTime": { "type": "string", "maxLength": 60 },
+        "afternoonTime": { "type": "string", "maxLength": 60 },
+        "driverName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "driverMobile": { "type": "string", "maxLength": 30 },
+        "helperName": { "type": "string", "maxLength": 100 },
+        "feeNote": { "type": "string", "maxLength": 200 },
+        "active": { "type": "boolean" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["busNumber", "routeName", "stopsCovered", "morningTime", "afternoonTime", "driverName", "driverMobile", "helperName", "feeNote", "active", "authorUid", "updatedAt"]
+    },
+    "SchoolAccountEntry": {
+      "title": "SchoolAccountEntry",
+      "description": "Admin-only school income, expense, and teacher payroll ledger record.",
+      "type": "object",
+      "properties": {
+        "entryType": { "type": "string", "enum": ["income", "expense", "salary"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number", "minimum": 0, "maximum": 50000000 },
+        "entryDate": { "type": "string", "maxLength": 30 },
+        "monthLabel": { "type": "string", "maxLength": 40 },
+        "paymentMode": { "type": "string", "enum": ["Cash", "UPI", "Bank Transfer", "Cheque"] },
+        "personName": { "type": "string", "maxLength": 120 },
+        "designation": { "type": "string", "maxLength": 100 },
+        "basicSalary": { "type": "number", "minimum": 0, "maximum": 5000000 },
+        "allowances": { "type": "number", "minimum": 0, "maximum": 5000000 },
+        "deductions": { "type": "number", "minimum": 0, "maximum": 5000000 },
+        "referenceNo": { "type": "string", "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entryType", "title", "category", "amount", "entryDate", "monthLabel", "paymentMode", "personName", "designation", "basicSalary", "allowances", "deductions", "referenceNo", "notes", "authorUid", "createdAt"]
+    },
+    "IssuedCertificateRecord": {
+      "title": "IssuedCertificateRecord",
+      "description": "Official issued TC, Bonafide, and Character certificate log (Staff/Admin isolated).",
+      "type": "object",
+      "properties": {
+        "certificateNo": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "certificateType": { "type": "string", "enum": ["TC", "Bonafide", "Character"] },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "scholarNo": { "type": "string", "maxLength": 40 },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "fatherName": { "type": "string", "maxLength": 120 },
+        "motherName": { "type": "string", "maxLength": 120 },
+        "className": { "type": "string", "maxLength": 80 },
+        "dob": { "type": "string", "maxLength": 30 },
+        "session": { "type": "string", "maxLength": 30 },
+        "issueDate": { "type": "string", "maxLength": 30 },
+        "conduct": { "type": "string", "maxLength": 80 },
+        "reasonForLeaving": { "type": "string", "maxLength": 200 },
+        "remarks": { "type": "string", "maxLength": 300 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["certificateNo", "certificateType", "studentId", "scholarNo", "studentName", "fatherName", "motherName", "className", "dob", "session", "issueDate", "conduct", "reasonForLeaving", "remarks", "authorUid", "createdAt"]
+    },
+    "ReportCardRecord": {
+      "title": "ReportCardRecord",
+      "description": "Zero-PII printable official student marksheet and report card (publicly viewable by roll/class, Staff/Admin write).",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "maxLength": 128 },
+        "rollNo": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "scholarNo": { "type": "string", "maxLength": 40 },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "fatherName": { "type": "string", "maxLength": 120 },
+        "motherName": { "type": "string", "maxLength": 120 },
+        "className": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "section": { "type": "string", "maxLength": 20 },
+        "examName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "session": { "type": "string", "maxLength": 30 },
+        "subjects": { "type": "array", "maxItems": 20 },
+        "totalMax": { "type": "number", "minimum": 1, "maximum": 10000 },
+        "totalObtained": { "type": "number", "minimum": 0, "maximum": 10000 },
+        "percentage": { "type": "number", "minimum": 0, "maximum": 100 },
+        "grade": { "type": "string", "maxLength": 10 },
+        "division": { "type": "string", "maxLength": 120 },
+        "resultStatus": { "type": "string", "enum": ["Pass", "Supplementary", "Fail"] },
+        "rank": { "type": "number", "minimum": 0, "maximum": 1000 },
+        "attendanceText": { "type": "string", "maxLength": 60 },
+        "remarks": { "type": "string", "maxLength": 300 },
+        "issueDate": { "type": "string", "maxLength": 30 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "rollNo", "scholarNo", "studentName", "fatherName", "motherName", "className", "section", "examName", "session", "subjects", "totalMax", "totalObtained", "percentage", "grade", "division", "resultStatus", "rank", "attendanceText", "remarks", "issueDate", "authorUid", "createdAt", "updatedAt"]
+    },
+    "StudyMaterialRecord": {
+      "title": "StudyMaterialRecord",
+      "description": "Signed-in student-only class-wise syllabus, PDF notes with auto-generated notes, homework, class-test questions, and RBSE model papers.",
+      "type": "object",
+      "properties": {
+        "materialType": { "type": "string", "enum": ["Homework", "Syllabus", "Notes", "ModelPaper", "ClassTest"] },
+        "classLevel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 1500 },
+        "dueDate": { "type": "string", "maxLength": 60 },
+        "resourceUrl": { "type": "string", "maxLength": 500 },
+        "pdfFileName": { "type": "string", "maxLength": 160 },
+        "autoGeneratedNotes": { "type": "string", "maxLength": 12000 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["materialType", "classLevel", "subject", "title", "description", "dueDate", "resourceUrl", "authorUid", "authorName", "createdAt"]
+    },
+    "LibraryBookRecord": {
+      "title": "LibraryBookRecord",
+      "description": "School library book catalog record (Staff/Admin access).",
+      "type": "object",
+      "properties": {
+        "bookCode": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "author": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "maxLength": 80 },
+        "totalCopies": { "type": "number", "minimum": 1, "maximum": 5000 },
+        "availableCopies": { "type": "number", "minimum": 0, "maximum": 5000 },
+        "shelfLocation": { "type": "string", "maxLength": 80 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookCode", "title", "author", "subject", "category", "totalCopies", "availableCopies", "shelfLocation", "authorUid", "updatedAt"]
+    },
+    "LibraryIssueRecord": {
+      "title": "LibraryIssueRecord",
+      "description": "Student book issue, return, and late-fine tracking register (Staff/Admin access).",
+      "type": "object",
+      "properties": {
+        "bookId": { "type": "string", "maxLength": 128 },
+        "bookCode": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "bookTitle": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "className": { "type": "string", "maxLength": 80 },
+        "rollNo": { "type": "string", "maxLength": 30 },
+        "issueDate": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "dueDate": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "returnDate": { "type": "string", "maxLength": 30 },
+        "fineAmount": { "type": "number", "minimum": 0, "maximum": 50000 },
+        "status": { "type": "string", "enum": ["Issued", "Returned"] },
+        "remarks": { "type": "string", "maxLength": 300 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookId", "bookCode", "bookTitle", "studentId", "studentName", "className", "rollNo", "issueDate", "dueDate", "returnDate", "fineAmount", "status", "remarks", "authorUid", "updatedAt"]
+    },
+    "StaffLeaveProxyRecord": {
+      "title": "StaffLeaveProxyRecord",
+      "description": "Teacher leave register and daily proxy period substitution allotment (Staff/Admin).",
+      "type": "object",
+      "properties": {
+        "recordType": { "type": "string", "enum": ["leave", "proxy"] },
+        "staffName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "designation": { "type": "string", "maxLength": 100 },
+        "leaveType": { "type": "string", "enum": ["CL", "ML", "Duty", "Emergency", "Proxy"] },
+        "fromDate": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "toDate": { "type": "string", "maxLength": 30 },
+        "reason": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected", "Assigned"] },
+        "periodNo": { "type": "string", "maxLength": 40 },
+        "className": { "type": "string", "maxLength": 80 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "substituteTeacher": { "type": "string", "maxLength": 120 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recordType", "staffName", "designation", "leaveType", "fromDate", "toDate", "reason", "status", "periodNo", "className", "subject", "substituteTeacher", "authorUid", "updatedAt"]
+    },
+    "InventoryItemRecord": {
+      "title": "InventoryItemRecord",
+      "description": "Admin-only school lab, smart class, furniture, and sports store inventory stock record.",
+      "type": "object",
+      "properties": {
+        "itemCode": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "itemName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "enum": ["ComputerLab", "ScienceLab", "Furniture", "SmartClass", "Sports", "LibraryOffice"] },
+        "quantity": { "type": "number", "minimum": 0, "maximum": 100000 },
+        "unitCost": { "type": "number", "minimum": 0, "maximum": 50000000 },
+        "condition": { "type": "string", "enum": ["Working", "NeedsRepair", "Damaged"] },
+        "location": { "type": "string", "maxLength": 120 },
+        "purchaseDate": { "type": "string", "maxLength": 30 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemCode", "itemName", "category", "quantity", "unitCost", "condition", "location", "purchaseDate", "notes", "authorUid", "updatedAt"]
+    },
+    "VisitorPassRecord": {
+      "title": "VisitorPassRecord",
+      "description": "School gate visitor entry/exit pass register (PII isolated to Staff/Admin).",
+      "type": "object",
+      "properties": {
+        "passNo": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "visitorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "mobile": { "type": "string", "maxLength": 20 },
+        "purpose": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "personToMeet": { "type": "string", "maxLength": 120 },
+        "idProof": { "type": "string", "maxLength": 80 },
+        "visitDate": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "inTime": { "type": "string", "maxLength": 30 },
+        "outTime": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["Inside", "Exited"] },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["passNo", "visitorName", "mobile", "purpose", "personToMeet", "idProof", "visitDate", "inTime", "outTime", "status", "authorUid", "updatedAt"]
+    },
+    "AlumniRecord": {
+      "title": "AlumniRecord",
+      "description": "Zero-PII distinguished school alumni directory (publicly viewable showcase, Admin write).",
+      "type": "object",
+      "properties": {
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "fatherName": { "type": "string", "maxLength": 120 },
+        "batchYear": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "lastClass": { "type": "string", "maxLength": 80 },
+        "achievement": { "type": "string", "maxLength": 240 },
+        "currentRole": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "maxLength": 100 },
+        "contactNote": { "type": "string", "maxLength": 120 },
+        "photoUrl": { "type": "string", "maxLength": 200000 },
+        "featured": { "type": "boolean" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentName", "fatherName", "batchYear", "lastClass", "achievement", "currentRole", "city", "contactNote", "photoUrl", "featured", "authorUid", "updatedAt"]
+    },
+    "TeacherTimetableSlot": {
+      "title": "TeacherTimetableSlot",
+      "description": "Weekly Mon-Sat period schedule slot for teachers (Staff/Admin read, owner/Admin write).",
+      "type": "object",
+      "properties": {
+        "dayOfWeek": { "type": "string", "enum": ["सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"] },
+        "periodNo": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "timeSlot": { "type": "string", "maxLength": 40 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "roomNo": { "type": "string", "maxLength": 40 },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "teacherEmail": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dayOfWeek", "periodNo", "timeSlot", "className", "subject", "roomNo", "teacherUid", "teacherName", "teacherEmail", "updatedAt"]
+    },
+    "TeacherSalarySlip": {
+      "title": "TeacherSalarySlip",
+      "description": "Privacy-isolated monthly teacher salary slip (Admin write; readable only by Admin or matching teacher).",
+      "type": "object",
+      "properties": {
+        "teacherEmail": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "teacherUid": { "type": "string", "maxLength": 128 },
+        "personName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "designation": { "type": "string", "maxLength": 100 },
+        "monthLabel": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "entryDate": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "basicSalary": { "type": "number", "minimum": 0, "maximum": 5000000 },
+        "allowances": { "type": "number", "minimum": 0, "maximum": 5000000 },
+        "deductions": { "type": "number", "minimum": 0, "maximum": 5000000 },
+        "netAmount": { "type": "number", "minimum": 0, "maximum": 10000000 },
+        "paymentMode": { "type": "string", "enum": ["Cash", "UPI", "Bank Transfer", "Cheque"] },
+        "referenceNo": { "type": "string", "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teacherEmail", "teacherUid", "personName", "designation", "monthLabel", "entryDate", "basicSalary", "allowances", "deductions", "netAmount", "paymentMode", "referenceNo", "notes", "authorUid", "createdAt"]
+    },
+    "StudentRemarkPtm": {
+      "title": "StudentRemarkPtm",
+      "description": "Student progress remarks and Parent-Teacher Meeting (PTM) diary entries (Staff/Admin).",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "rollNo": { "type": "string", "maxLength": 30 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "parentMobile": { "type": "string", "maxLength": 20 },
+        "entryType": { "type": "string", "enum": ["Academic", "Discipline", "PTM", "Appreciation"] },
+        "entryDate": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "remarkText": { "type": "string", "minLength": 4, "maxLength": 800 },
+        "parentFeedback": { "type": "string", "maxLength": 600 },
+        "followUpAction": { "type": "string", "maxLength": 400 },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "rollNo", "className", "parentName", "parentMobile", "entryType", "entryDate", "remarkText", "parentFeedback", "followUpAction", "teacherUid", "teacherName", "createdAt", "updatedAt"]
+    },
+    "TeacherQuestionPaper": {
+      "title": "TeacherQuestionPaper",
+      "description": "Chapter-wise MCQ test or printable question paper built by teachers (Staff/Admin).",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "section": { "type": "string", "maxLength": 10 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "examType": { "type": "string", "maxLength": 80 },
+        "durationLabel": { "type": "string", "maxLength": 40 },
+        "instructions": { "type": "string", "maxLength": 400 },
+        "totalMarks": { "type": "number" },
+        "questions": { "type": "array" },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "className", "section", "subject", "examType", "durationLabel", "instructions", "totalMarks", "questions", "teacherUid", "teacherName", "createdAt", "updatedAt"]
+    },
+    "TeacherSyllabusProgress": {
+      "title": "TeacherSyllabusProgress",
+      "description": "Subject-wise and monthly syllabus chapter completion & lesson plan tracker (Staff/Admin).",
+      "type": "object",
+      "properties": {
+        "className": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "section": { "type": "string", "maxLength": 10 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "monthLabel": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "chapterName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "totalTopics": { "type": "number" },
+        "completedTopics": { "type": "number" },
+        "status": { "type": "string", "enum": ["Pending", "In Progress", "Completed"] },
+        "targetDate": { "type": "string", "maxLength": 20 },
+        "lessonNotes": { "type": "string", "maxLength": 300 },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["className", "section", "subject", "monthLabel", "chapterName", "totalTopics", "completedTopics", "status", "targetDate", "lessonNotes", "teacherUid", "teacherName", "createdAt", "updatedAt"]
+    },
+    "ClassNotice": {
+      "title": "ClassNotice",
+      "description": "Zero-PII class-and-section-scoped notice published by class teachers for students and parents.",
+      "type": "object",
+      "properties": {
+        "className": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "section": { "type": "string", "maxLength": 10 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "eventDate": { "type": "string", "maxLength": 20 },
+        "urgent": { "type": "boolean" },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["className", "section", "category", "title", "message", "eventDate", "urgent", "teacherUid", "teacherName", "createdAt", "updatedAt"]
+    },
+    "WeeklyTest": {
+      "title": "WeeklyTest",
+      "description": "Online all-subject timed weekly MCQ test created by Master Admin for students.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "weekLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "secondsPerQuestion": { "type": "number", "minimum": 10, "maximum": 300 },
+        "passPercentage": { "type": "number", "minimum": 0, "maximum": 100 },
+        "totalMarks": { "type": "number", "minimum": 1, "maximum": 500 },
+        "questions": { "type": "array", "maxItems": 40 },
+        "published": { "type": "boolean" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "className", "subject", "weekLabel", "secondsPerQuestion", "passPercentage", "totalMarks", "questions", "published", "authorUid", "authorName", "createdAt", "updatedAt"]
+    },
+    "WeeklyTestAttempt": {
+      "title": "WeeklyTestAttempt",
+      "description": "Immutable single-attempt student submission and subject certificate record for a weekly online test.",
+      "type": "object",
+      "properties": {
+        "testId": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "testTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "weekLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "studentRollNo": { "type": "string", "maxLength": 40 },
+        "obtainedMarks": { "type": "number", "minimum": 0, "maximum": 500 },
+        "totalMarks": { "type": "number", "minimum": 1, "maximum": 500 },
+        "percentage": { "type": "number", "minimum": 0, "maximum": 100 },
+        "correctCount": { "type": "number", "minimum": 0, "maximum": 100 },
+        "wrongCount": { "type": "number", "minimum": 0, "maximum": 100 },
+        "unansweredCount": { "type": "number", "minimum": 0, "maximum": 100 },
+        "timeTakenSeconds": { "type": "number", "minimum": 0, "maximum": 10000 },
+        "grade": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "certificateNo": { "type": "string", "minLength": 4, "maxLength": 60 },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["testId", "testTitle", "weekLabel", "className", "subject", "studentUid", "studentName", "studentRollNo", "obtainedMarks", "totalMarks", "percentage", "correctCount", "wrongCount", "unansweredCount", "timeTakenSeconds", "grade", "certificateNo", "completedAt"]
+    },
+    "WeeklyTestClassTopper": {
+      "title": "WeeklyTestClassTopper",
+      "description": "Zero-PII class-wise Weekly Test Rank #1 topper displayed live on the official school homepage.",
+      "type": "object",
+      "properties": {
+        "className": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "weekLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "testTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "obtainedMarks": { "type": "number", "minimum": 0, "maximum": 500 },
+        "totalMarks": { "type": "number", "minimum": 1, "maximum": 500 },
+        "percentage": { "type": "number", "minimum": 0, "maximum": 100 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["className", "weekLabel", "subject", "testTitle", "studentName", "obtainedMarks", "totalMarks", "percentage", "updatedAt"]
+    },
+    "HomeworkSubmission": {
+      "title": "HomeworkSubmission",
+      "description": "Online student homework copy photo/PDF submission with teacher marks and grading remarks.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "studentRollNo": { "type": "string", "maxLength": 40 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "section": { "type": "string", "maxLength": 10 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "homeworkTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "submissionNote": { "type": "string", "maxLength": 600 },
+        "attachmentUrl": { "type": "string", "maxLength": 250000 },
+        "attachmentType": { "type": "string", "enum": ["image", "pdf", "text"] },
+        "status": { "type": "string", "enum": ["Submitted", "Graded"] },
+        "marksObtained": { "type": "number", "minimum": 0, "maximum": 100 },
+        "maxMarks": { "type": "number", "minimum": 1, "maximum": 100 },
+        "teacherRemark": { "type": "string", "maxLength": 500 },
+        "gradedByUid": { "type": "string", "maxLength": 128 },
+        "gradedByName": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "studentName", "studentRollNo", "className", "section", "subject", "homeworkTitle", "submissionNote", "attachmentUrl", "attachmentType", "status", "marksObtained", "maxMarks", "teacherRemark", "gradedByUid", "gradedByName", "createdAt", "updatedAt"]
+    },
+    "TeacherDailyDiary": {
+      "title": "TeacherDailyDiary",
+      "description": "Daily classroom teaching diary logged by teachers and reviewed by Master Admin.",
+      "type": "object",
+      "properties": {
+        "entryDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "section": { "type": "string", "maxLength": 10 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "chapterTaught": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "topicsSummary": { "type": "string", "minLength": 4, "maxLength": 1000 },
+        "nextDayGoal": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "homeworkAssigned": { "type": "string", "maxLength": 400 },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entryDate", "className", "section", "subject", "chapterTaught", "topicsSummary", "nextDayGoal", "homeworkAssigned", "teacherUid", "teacherName", "createdAt", "updatedAt"]
+    },
+    "StudentDoubt": {
+      "title": "StudentDoubt",
+      "description": "Student subject/chapter doubt submitted to teachers with live teacher answer tracking.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "studentRollNo": { "type": "string", "maxLength": 40 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "chapterTitle": { "type": "string", "maxLength": 160 },
+        "questionText": { "type": "string", "minLength": 4, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["Pending", "Answered"] },
+        "teacherReply": { "type": "string", "maxLength": 1200 },
+        "repliedByUid": { "type": "string", "maxLength": 128 },
+        "repliedByName": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "studentName", "studentRollNo", "className", "subject", "chapterTitle", "questionText", "status", "teacherReply", "repliedByUid", "repliedByName", "createdAt", "updatedAt"]
+    },
+    "StudentLeaveApplication": {
+      "title": "StudentLeaveApplication",
+      "description": "Online student leave request reviewed and approved/rejected by teachers or Master Admin.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "studentRollNo": { "type": "string", "maxLength": 40 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "leaveType": { "type": "string", "enum": ["Sick", "Family", "Urgent", "Other"] },
+        "fromDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "toDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "reason": { "type": "string", "minLength": 4, "maxLength": 600 },
+        "parentMobile": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected"] },
+        "reviewedByUid": { "type": "string", "maxLength": 128 },
+        "reviewedByName": { "type": "string", "maxLength": 100 },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "studentName", "studentRollNo", "className", "leaveType", "fromDate", "toDate", "reason", "parentMobile", "status", "reviewedByUid", "reviewedByName", "reviewNote", "createdAt", "updatedAt"]
+    },
+    "StudentAttendanceStat": {
+      "title": "StudentAttendanceStat",
+      "description": "Zero-PII per-student attendance aggregate readable by Staff/Admin or matching roll-number student.",
+      "type": "object",
+      "properties": {
+        "rollNo": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "className": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "presentDays": { "type": "number", "minimum": 0, "maximum": 400 },
+        "absentDays": { "type": "number", "minimum": 0, "maximum": 400 },
+        "leaveDays": { "type": "number", "minimum": 0, "maximum": 400 },
+        "totalDays": { "type": "number", "minimum": 0, "maximum": 400 },
+        "attendancePct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "lastDate": { "type": "string", "maxLength": 20 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["rollNo", "studentName", "className", "presentDays", "absentDays", "leaveDays", "totalDays", "attendancePct", "lastDate", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/site_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global dynamic website configuration document (e.g., settingId = 'main')."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/SchoolNotice" },
+      "description": "Dynamic school notices and circulars."
+    },
+    "/homeworks/{homeworkId}": {
+      "schema": { "$ref": "#/entities/HomeworkItem" },
+      "description": "Class-wise daily homework assignments."
+    },
+    "/gallery_items/{galleryId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "School campus, topper, and event photo & video gallery items."
+    },
+    "/merit_records/{recordId}": {
+      "schema": { "$ref": "#/entities/MeritStudentRecord" },
+      "description": "Cloud-synced merit list and topper podium records."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentDirectoryRecord" },
+      "description": "Enrolled student directory managed by Master Admin (Staff/Admin read, Admin write)."
+    },
+    "/faculty_members/{memberId}": {
+      "schema": { "$ref": "#/entities/FacultyMemberRecord" },
+      "description": "Publicly readable Teaching & Administrative faculty directory managed by Master Admin."
+    },
+    "/fee_structure/{feeId}": {
+      "schema": { "$ref": "#/entities/FeeStructureRow" },
+      "description": "Publicly readable class-wise Tuition (2 installments) & Bus (2 installments) fee structure."
+    },
+    "/school_inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/SchoolInquiryRecord" },
+      "description": "Publicly submittable Online Inquiry & Grievance tickets (strictly Admin/Staff readable & manageable)."
+    },
+    "/merit_sheets/{sheetId}": {
+      "schema": { "$ref": "#/entities/MeritSheet" },
+      "description": "Class-wise and exam-wise official RBSE merit list headers and subject configurations."
+    },
+    "/merit_sheets/{sheetId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/MeritSheetStudent" },
+      "description": "Individual student merit roll records belonging to a merit sheet."
+    },
+    "/deployments/{deploymentId}": {
+      "schema": { "$ref": "#/entities/DeploymentRecord" },
+      "description": "Cloud hosting and release deployment records."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized school staff roles (owner, administrator, editor, teacher)."
+    },
+    "/portal_users/{userId}": {
+      "schema": { "$ref": "#/entities/PortalUserProfile" },
+      "description": "Authenticated Admin, Teacher, and Student profiles with approval statuses and strict PII isolation."
+    },
+    "/teacher_invites/{codeId}": {
+      "schema": { "$ref": "#/entities/TeacherInviteCode" },
+      "description": "Admin-managed secret Teacher Invite Codes verified server-side during teacher registration."
+    },
+    "/admission_applications/{appId}": {
+      "schema": { "$ref": "#/entities/AdmissionApplication" },
+      "description": "Online admission forms submitted by applicants (public write-only create; strict Master Admin-only read, update, Excel export, and delete)."
+    },
+    "/admission_receipts/{appId}": {
+      "schema": { "$ref": "#/entities/AdmissionReceipt" },
+      "description": "Zero-PII official payment receipt documents atomically created alongside admission applications."
+    },
+    "/fee_payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/FeePaymentLedgerEntry" },
+      "description": "Student fee collection ledger and printable receipt register (Staff/Admin read/write, Admin delete)."
+    },
+    "/attendance_records/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceSheetRecord" },
+      "description": "Class-wise daily attendance sheets (Staff/Admin read/write, Admin delete)."
+    },
+    "/exam_timetables/{itemId}": {
+      "schema": { "$ref": "#/entities/ExamTimetableEntry" },
+      "description": "Publicly visible exam timetable schedule entries (Staff/Admin write)."
+    },
+    "/holiday_calendar/{itemId}": {
+      "schema": { "$ref": "#/entities/HolidayCalendarEntry" },
+      "description": "Publicly visible school holiday calendar entries (Admin write)."
+    },
+    "/bus_routes/{routeId}": {
+      "schema": { "$ref": "#/entities/BusRouteEntry" },
+      "description": "Publicly visible school bus routes and driver contact directory (Admin write)."
+    },
+    "/school_accounts/{entryId}": {
+      "schema": { "$ref": "#/entities/SchoolAccountEntry" },
+      "description": "Strictly Admin-only school income, expense, and teacher salary payroll ledger."
+    },
+    "/issued_certificates/{certId}": {
+      "schema": { "$ref": "#/entities/IssuedCertificateRecord" },
+      "description": "Issued TC, Bonafide, and Character certificate log (Staff/Admin read/write, Admin delete)."
+    },
+    "/report_cards/{cardId}": {
+      "schema": { "$ref": "#/entities/ReportCardRecord" },
+      "description": "Zero-PII published student report cards and marksheets (public read, Staff/Admin write)."
+    },
+    "/study_materials/{materialId}": {
+      "schema": { "$ref": "#/entities/StudyMaterialRecord" },
+      "description": "Signed-in student-only class-wise syllabus, PDF auto-notes, class-test questions, homework, and model papers (Staff/Admin write)."
+    },
+    "/library_books/{bookId}": {
+      "schema": { "$ref": "#/entities/LibraryBookRecord" },
+      "description": "School library book inventory catalog (Staff/Admin read/write, Admin delete)."
+    },
+    "/library_issues/{issueId}": {
+      "schema": { "$ref": "#/entities/LibraryIssueRecord" },
+      "description": "Library book issue, return, and late-fine register (Staff/Admin read/write, Admin delete)."
+    },
+    "/staff_leaves/{recordId}": {
+      "schema": { "$ref": "#/entities/StaffLeaveProxyRecord" },
+      "description": "Teacher leave applications and daily proxy substitution schedule (Staff/Admin)."
+    },
+    "/inventory_items/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItemRecord" },
+      "description": "Admin-only school lab, furniture, smart class, and sports stock register."
+    },
+    "/visitor_passes/{passId}": {
+      "schema": { "$ref": "#/entities/VisitorPassRecord" },
+      "description": "School gate visitor entry/exit pass register (PII isolated to Staff/Admin)."
+    },
+    "/alumni_records/{alumniId}": {
+      "schema": { "$ref": "#/entities/AlumniRecord" },
+      "description": "Zero-PII distinguished school alumni directory (publicly readable, Admin write)."
+    },
+    "/teacher_timetables/{slotId}": {
+      "schema": { "$ref": "#/entities/TeacherTimetableSlot" },
+      "description": "Teacher weekly class and period timetable slots (Staff/Admin)."
+    },
+    "/teacher_salary_slips/{slipId}": {
+      "schema": { "$ref": "#/entities/TeacherSalarySlip" },
+      "description": "Privacy-isolated teacher monthly salary slips readable only by Admin or the matching teacher."
+    },
+    "/student_remarks/{remarkId}": {
+      "schema": { "$ref": "#/entities/StudentRemarkPtm" },
+      "description": "Student discipline, academic, appreciation remarks and PTM parent diary log (Staff/Admin)."
+    },
+    "/teacher_question_papers/{paperId}": {
+      "schema": { "$ref": "#/entities/TeacherQuestionPaper" },
+      "description": "Teacher-authored chapter-wise MCQ tests and printable exam question papers (Staff/Admin)."
+    },
+    "/teacher_syllabus_progress/{itemId}": {
+      "schema": { "$ref": "#/entities/TeacherSyllabusProgress" },
+      "description": "Subject-wise and monthly syllabus completion and lesson plan progress tracker (Staff/Admin)."
+    },
+    "/class_notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/ClassNotice" },
+      "description": "Class-and-section-scoped announcements for students and parent WhatsApp broadcast (signed-in read, Staff/Admin write)."
+    },
+    "/weekly_tests/{testId}": {
+      "schema": { "$ref": "#/entities/WeeklyTest" },
+      "description": "Online all-subject timed weekly MCQ tests (signed-in student read, Admin write)."
+    },
+    "/weekly_test_attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/WeeklyTestAttempt" },
+      "description": "Immutable single-attempt student weekly test submissions and certificate metadata (deterministic ID testId__studentUid)."
+    },
+    "/weekly_test_toppers/{classKey}": {
+      "schema": { "$ref": "#/entities/WeeklyTestClassTopper" },
+      "description": "Zero-PII class-wise Rank #1 weekly test toppers shown live on the official school homepage."
+    },
+    "/homework_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/HomeworkSubmission" },
+      "description": "Student-submitted homework copy photos/PDFs with teacher grading marks and remarks."
+    },
+    "/teacher_daily_diaries/{diaryId}": {
+      "schema": { "$ref": "#/entities/TeacherDailyDiary" },
+      "description": "Teacher daily lesson diary recording chapter taught today, summary, homework, and next-day goal (visible to Master Admin)."
+    },
+    "/student_doubts/{doubtId}": {
+      "schema": { "$ref": "#/entities/StudentDoubt" },
+      "description": "Student subject/chapter doubts from auto-notes and live teacher replies."
+    },
+    "/student_leaves/{leaveId}": {
+      "schema": { "$ref": "#/entities/StudentLeaveApplication" },
+      "description": "Online student leave applications with teacher/admin approval status."
+    },
+    "/student_attendance_stats/{statId}": {
+      "schema": { "$ref": "#/entities/StudentAttendanceStat" },
+      "description": "Zero-PII per-student attendance percentage summary readable by the student matching their own rollNo."
+    }
+  }
+}
